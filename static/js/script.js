@@ -1,0 +1,80 @@
+// ============================================================================
+// Hospital Management & Health Report Tracking System - Client Scripts
+// ============================================================================
+
+document.addEventListener("DOMContentLoaded", function () {
+    // 1. Mobile Sidebar Toggle
+    const sidebarToggle = document.getElementById("sidebarToggle");
+    const sidebar = document.getElementById("hmsSidebar");
+    if (sidebarToggle && sidebar) {
+        sidebarToggle.addEventListener("click", function () {
+            sidebar.classList.toggle("show");
+        });
+    }
+
+    // 2. Patient Registration Password Confirmation Validation
+    const registerForm = document.getElementById("registerForm");
+    if (registerForm) {
+        registerForm.addEventListener("submit", function (event) {
+            const password = document.getElementById("password").value;
+            const confirmPassword = document.getElementById("confirm_password").value;
+            if (password.length < 6) {
+                event.preventDefault();
+                alert("Password must be at least 6 characters long.");
+                return;
+            }
+            if (password !== confirmPassword) {
+                event.preventDefault();
+                alert("Passwords do not match. Please re-enter carefully.");
+            }
+        });
+    }
+
+    // 3. Health Report PDF Extension Validation on Upload Form
+    const uploadForm = document.getElementById("uploadReportForm");
+    if (uploadForm) {
+        uploadForm.addEventListener("submit", function (event) {
+            const fileInput = document.getElementById("report_file");
+            if (fileInput && fileInput.files.length > 0) {
+                const file = fileInput.files[0];
+                const fileName = file.name.toLowerCase();
+                if (!fileName.endsWith(".pdf")) {
+                    event.preventDefault();
+                    alert("Only PDF (.pdf) files are allowed for health reports.");
+                    return;
+                }
+                const maxBytes = 16 * 1024 * 1024;
+                if (file.size > maxBytes) {
+                    event.preventDefault();
+                    alert("File size exceeds 16 MB limit.");
+                }
+            }
+        });
+    }
+
+    // 4. Confirm Delete Actions
+    const deleteForms = document.querySelectorAll(".confirm-delete");
+    deleteForms.forEach(function (form) {
+        form.addEventListener("submit", function (event) {
+            const message = form.getAttribute("data-confirm") || "Are you sure you want to delete this record?";
+            if (!confirm(message)) {
+                event.preventDefault();
+            }
+        });
+    });
+
+    // 5. Auto-fill Demo Credentials on Login Page
+    const demoButtons = document.querySelectorAll(".demo-fill-btn");
+    demoButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            const usernameInput = document.getElementById("loginUsername");
+            const passwordInput = document.getElementById("loginPassword");
+            const roleSelect = document.getElementById("loginRole");
+            if (usernameInput && passwordInput && roleSelect) {
+                usernameInput.value = btn.getAttribute("data-username");
+                passwordInput.value = btn.getAttribute("data-password");
+                roleSelect.value = btn.getAttribute("data-role");
+            }
+        });
+    });
+});

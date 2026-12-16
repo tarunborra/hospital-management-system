@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}Doctor Dashboard - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2 class="page-title">Doctor Dashboard</h2>
+        <p class="text-muted small mb-0">{{ doctor.full_name }} &bull; {{ doctor.specialization }} ({{ doctor.qualification }})</p>
+    </div>
+    <a href="{{ url_for('doctor_prescriptions') }}" class="btn btn-hms-primary btn-sm">
+        <i class="bi bi-capsule me-1"></i> Add Prescription
+    </a>
+</div>
+
+<!-- Doctor Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-label">Assigned Patients</div>
+                    <div class="stat-value">{{ assigned_patients|length }}</div>
+                </div>
+                <div class="stat-icon"><i class="bi bi-people"></i></div>
+            </div>
+            <a href="{{ url_for('doctor_patients') }}" class="small text-decoration-none mt-2 d-inline-block">View patients &rarr;</a>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-label">Appointments</div>
+                    <div class="stat-value">{{ upcoming_appointments|length }}</div>
+                </div>
+                <div class="stat-icon"><i class="bi bi-calendar2-check"></i></div>
+            </div>
+            <div class="small text-muted mt-2">Department: {{ doctor.specialization }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-label">Recent Patient Reports</div>
+                    <div class="stat-value">{{ recent_reports|length }}</div>
+                </div>
+                <div class="stat-icon"><i class="bi bi-file-earmark-medical"></i></div>
+            </div>
+            <div class="small text-muted mt-2">Phone: {{ doctor.phone }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Appointments & Recent Patient Reports -->
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="hms-card h-100">
+            <div class="hms-card-header">
+                <h6 class="fw-bold text-primary mb-0"><i class="bi bi-calendar-week me-2"></i>My Appointments</h6>
+            </div>
+            <div class="table-responsive">
+                <table class="table hms-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Date</th>
+                            <th>Reason</th>
+                            <th>Status</th>
+                            <th>Update</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for a in upcoming_appointments %}
+                        <tr>
+                            <td>
+                                <a href="{{ url_for('doctor_patient_detail', patient_id=a.patient_id) }}" class="fw-semibold text-decoration-none">
+                                    {{ a.patient_name }}
+                                </a>
+                                <div class="small text-muted">{{ a.patient_phone }}</div>
+                            </td>
+                            <td class="small">{{ a.appointment_date }}</td>
+                            <td class="small">{{ a.reason }}</td>
+                            <td><span class="badge-status badge-{{ a.status|lower }}">{{ a.status }}</span></td>
+                            <td>
+                                <form method="POST" action="{{ url_for('doctor_update_appointment', appointment_id=a.id) }}" class="d-flex gap-1">
+                                    <select name="status" class="form-select form-select-sm">
+                                        {% for s in ['Pending', 'Approved', 'Rejected', 'Completed'] %}
+                                        <option value="{{ s }}" {% if a.status == s %}selected{% endif %}>{{ s }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button type="submit" class="btn btn-sm btn-hms-primary">Go</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="5" class="text-center text-muted py-4">No appointments assigned yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="hms-card h-100">
+            <div class="hms-card-header">
+                <h6 class="fw-bold text-primary mb-0"><i class="bi bi-file-earmark-pdf me-2"></i>Recent Patient Reports</h6>
+            </div>
+            <div class="table-responsive">
+                <table class="table hms-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Report</th>
+                            <th>Patient</th>
+                            <th>Status</th>
+                            <th>PDF</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in recent_reports %}
+                        <tr>
+                            <td class="fw-medium small">{{ r.report_title }}</td>
+                            <td class="small">{{ r.patient_name }}</td>
+                            <td><span class="badge-status badge-{{ r.report_status|lower }}">{{ r.report_status }}</span></td>
+                            <td>
+                                <a href="{{ url_for('download_report', report_id=r.id) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-download"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="text-center text-muted py-4">No reports for assigned patients yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

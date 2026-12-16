@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Prescriptions - Doctor Portal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2 class="page-title">Diagnosis &amp; Prescriptions</h2>
+        <p class="text-muted small mb-0">Record patient diagnoses and view prescriptions issued by {{ doctor.full_name }}</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Add Prescription Form -->
+    <div class="col-lg-4">
+        <div class="hms-card">
+            <div class="hms-card-header">
+                <h6 class="fw-bold text-primary mb-0"><i class="bi bi-plus-circle me-2"></i>New Prescription</h6>
+            </div>
+            <div class="p-3">
+                <form method="POST" action="{{ url_for('doctor_prescriptions') }}">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Select Patient</label>
+                        <select name="patient_id" class="form-select" required>
+                            <option value="">-- Choose Patient --</option>
+                            {% for p in patients %}
+                            <option value="{{ p.id }}">{{ p.full_name }} ({{ p.age }} yrs, {{ p.gender }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Diagnosis</label>
+                        <input type="text" name="diagnosis" class="form-control" placeholder="e.g., Acute Bronchitis" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Prescription Details</label>
+                        <textarea name="prescription_details" class="form-control" rows="5"
+                                  placeholder="List medications, dosage, and instructions..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-hms-primary w-100">
+                        <i class="bi bi-check-circle me-1"></i> Save Prescription
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Issued Prescriptions Table -->
+    <div class="col-lg-8">
+        <div class="hms-card">
+            <div class="hms-card-header">
+                <h6 class="fw-bold text-primary mb-0"><i class="bi bi-capsule me-2"></i>Issued Prescriptions ({{ prescriptions|length }})</h6>
+            </div>
+            <div class="table-responsive">
+                <table class="table hms-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Patient</th>
+                            <th>Diagnosis</th>
+                            <th>Prescription Details</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pr in prescriptions %}
+                        <tr>
+                            <td>#{{ pr.id }}</td>
+                            <td>
+                                <div class="fw-semibold">{{ pr.patient_name }}</div>
+                                <div class="small text-muted">{{ pr.age }} yrs / {{ pr.gender }}</div>
+                            </td>
+                            <td class="fw-semibold text-primary">{{ pr.diagnosis }}</td>
+                            <td class="small" style="white-space: pre-line;">{{ pr.prescription_details }}</td>
+                            <td class="small">{{ pr.created_at.strftime('%Y-%m-%d') if pr.created_at else '' }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="5" class="text-center text-muted py-4">No prescriptions issued yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

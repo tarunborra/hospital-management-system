@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Manage Patients - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2 class="page-title">Manage Patients</h2>
+        <p class="text-muted small mb-0">View all registered patients and their medical profiles</p>
+    </div>
+    <form method="GET" action="{{ url_for('admin_patients') }}" class="d-flex gap-2">
+        <input type="text" name="q" class="form-control form-control-sm" placeholder="Search name, email, blood..." value="{{ search }}">
+        <button type="submit" class="btn btn-hms-primary btn-sm">Search</button>
+        {% if search %}
+        <a href="{{ url_for('admin_patients') }}" class="btn btn-hms-outline btn-sm">Reset</a>
+        {% endif %}
+    </form>
+</div>
+
+<div class="hms-card">
+    <div class="hms-card-header">
+        <h6 class="fw-bold text-primary mb-0"><i class="bi bi-people me-2"></i>Registered Patients ({{ patients|length }})</h6>
+    </div>
+    <div class="table-responsive">
+        <table class="table hms-table mb-0">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Patient Name</th>
+                    <th>Age / Gender</th>
+                    <th>Blood Group</th>
+                    <th>Contact</th>
+                    <th>Address</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in patients %}
+                <tr>
+                    <td>#{{ p.id }}</td>
+                    <td>
+                        <div class="fw-semibold">{{ p.full_name }}</div>
+                        <div class="small text-muted">@{{ p.username }}</div>
+                    </td>
+                    <td>{{ p.age }} yrs / {{ p.gender }}</td>
+                    <td><span class="badge bg-danger-subtle text-danger fw-bold">{{ p.blood_group }}</span></td>
+                    <td class="small">
+                        <div>{{ p.phone }}</div>
+                        <div class="text-muted">{{ p.email }}</div>
+                    </td>
+                    <td class="small">{{ p.address }}</td>
+                    <td>
+                        <form method="POST" action="{{ url_for('admin_delete_patient', patient_id=p.id) }}"
+                              class="confirm-delete" data-confirm="Delete patient {{ p.full_name }} and all their records?">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="text-center text-muted py-4">No patients found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

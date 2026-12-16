@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2 class="page-title">Administrator Dashboard</h2>
+        <p class="text-muted small mb-0">Live hospital overview fetched directly from the database</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('admin_doctors') }}" class="btn btn-hms-primary btn-sm">
+            <i class="bi bi-plus-circle me-1"></i> Add Doctor
+        </a>
+        <a href="{{ url_for('admin_laboratory') }}" class="btn btn-hms-outline btn-sm">
+            <i class="bi bi-plus-circle me-1"></i> Add Lab Staff
+        </a>
+    </div>
+</div>
+
+<!-- Statistic Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-label">Total Patients</div>
+                    <div class="stat-value">{{ stats.total_patients }}</div>
+                </div>
+                <div class="stat-icon"><i class="bi bi-people"></i></div>
+            </div>
+            <a href="{{ url_for('admin_patients') }}" class="small text-decoration-none mt-2 d-inline-block">View patients &rarr;</a>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-label">Total Doctors</div>
+                    <div class="stat-value">{{ stats.total_doctors }}</div>
+                </div>
+                <div class="stat-icon"><i class="bi bi-person-badge"></i></div>
+            </div>
+            <a href="{{ url_for('admin_doctors') }}" class="small text-decoration-none mt-2 d-inline-block">Manage doctors &rarr;</a>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-label">Laboratory Staff</div>
+                    <div class="stat-value">{{ stats.total_lab_staff }}</div>
+                </div>
+                <div class="stat-icon"><i class="bi bi-eyedropper"></i></div>
+            </div>
+            <a href="{{ url_for('admin_laboratory') }}" class="small text-decoration-none mt-2 d-inline-block">Manage staff &rarr;</a>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-label">Appointments</div>
+                    <div class="stat-value">{{ stats.total_appointments }}</div>
+                </div>
+                <div class="stat-icon"><i class="bi bi-calendar2-check"></i></div>
+            </div>
+            <div class="small text-muted mt-2">{{ stats.pending_appointments }} pending</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-label">Health Reports</div>
+                    <div class="stat-value">{{ stats.total_reports }}</div>
+                </div>
+                <div class="stat-icon"><i class="bi bi-file-earmark-medical"></i></div>
+            </div>
+            <div class="small text-muted mt-2">{{ stats.pending_reports }} in progress</div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity Tables -->
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="hms-card h-100">
+            <div class="hms-card-header d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold text-primary mb-0"><i class="bi bi-calendar-event me-2"></i>Recent Appointments</h6>
+                <a href="{{ url_for('admin_appointments') }}" class="btn btn-sm btn-hms-outline">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table hms-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Doctor</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for appt in recent_appointments %}
+                        <tr>
+                            <td class="fw-medium">{{ appt.patient_name }}</td>
+                            <td>{{ appt.doctor_name }}</td>
+                            <td>{{ appt.appointment_date }}</td>
+                            <td>
+                                <span class="badge-status badge-{{ appt.status|lower }}">{{ appt.status }}</span>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="text-center text-muted py-4">No appointments found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="hms-card h-100">
+            <div class="hms-card-header d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold text-primary mb-0"><i class="bi bi-file-earmark-pdf me-2"></i>Recent Health Reports</h6>
+                <a href="{{ url_for('admin_reports') }}" class="btn btn-sm btn-hms-outline">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table hms-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Report Title</th>
+                            <th>Patient</th>
+                            <th>Status</th>
+                            <th>PDF</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rep in recent_reports %}
+                        <tr>
+                            <td class="fw-medium">{{ rep.report_title }}</td>
+                            <td>{{ rep.patient_name }}</td>
+                            <td>
+                                <span class="badge-status badge-{{ rep.report_status|lower }}">{{ rep.report_status }}</span>
+                            </td>
+                            <td>
+                                <a href="{{ url_for('download_report', report_id=rep.id) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-download"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="text-center text-muted py-4">No health reports uploaded yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

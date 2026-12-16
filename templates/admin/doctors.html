@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}Manage Doctors - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2 class="page-title">Manage Doctors</h2>
+        <p class="text-muted small mb-0">Add, edit, view, and remove hospital doctors</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Add Doctor Form -->
+    <div class="col-lg-4">
+        <div class="hms-card">
+            <div class="hms-card-header">
+                <h6 class="fw-bold text-primary mb-0"><i class="bi bi-person-plus-fill me-2"></i>Add New Doctor</h6>
+            </div>
+            <div class="p-3">
+                <form method="POST" action="{{ url_for('admin_doctors') }}">
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Full Name</label>
+                        <input type="text" name="full_name" class="form-control" placeholder="Dr. Full Name" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Username</label>
+                        <input type="text" name="username" class="form-control" placeholder="dr_username" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Email</label>
+                        <input type="email" name="email" class="form-control" placeholder="doctor@hospital.com" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Password (min 6 chars)</label>
+                        <input type="password" name="password" class="form-control" minlength="6" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Specialization</label>
+                        <input type="text" name="specialization" class="form-control" placeholder="e.g., Cardiology" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Qualification</label>
+                        <input type="text" name="qualification" class="form-control" placeholder="e.g., MBBS, MD" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Phone</label>
+                        <input type="text" name="phone" class="form-control" placeholder="9876543210" required>
+                    </div>
+                    <button type="submit" class="btn btn-hms-primary w-100">
+                        <i class="bi bi-plus-circle me-1"></i> Create Doctor Account
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Doctors Table -->
+    <div class="col-lg-8">
+        <div class="hms-card">
+            <div class="hms-card-header d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold text-primary mb-0"><i class="bi bi-person-badge me-2"></i>Registered Doctors ({{ doctors|length }})</h6>
+            </div>
+            <div class="table-responsive">
+                <table class="table hms-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Doctor</th>
+                            <th>Specialization</th>
+                            <th>Qualification</th>
+                            <th>Contact</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for doc in doctors %}
+                        <tr>
+                            <td>#{{ doc.id }}</td>
+                            <td>
+                                <div class="fw-semibold">{{ doc.full_name }}</div>
+                                <div class="small text-muted">@{{ doc.username }}</div>
+                            </td>
+                            <td><span class="badge bg-primary-subtle text-primary">{{ doc.specialization }}</span></td>
+                            <td class="small">{{ doc.qualification }}</td>
+                            <td class="small">
+                                <div>{{ doc.phone }}</div>
+                                <div class="text-muted">{{ doc.email }}</div>
+                            </td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <button type="button" class="btn btn-sm btn-outline-primary"
+                                            data-bs-toggle="modal" data-bs-target="#editDoctorModal{{ doc.id }}">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <form method="POST" action="{{ url_for('admin_delete_doctor', doctor_id=doc.id) }}"
+                                          class="confirm-delete" data-confirm="Delete doctor {{ doc.full_name }}?">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- Edit Doctor Modal -->
+                        <div class="modal fade" id="editDoctorModal{{ doc.id }}" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <form method="POST" action="{{ url_for('admin_edit_doctor', doctor_id=doc.id) }}">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title text-primary fw-bold">Edit Doctor: {{ doc.full_name }}</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div class="mb-2">
+                                                <label class="form-label small fw-semibold">Full Name</label>
+                                                <input type="text" name="full_name" class="form-control" value="{{ doc.full_name }}" required>
+                                            </div>
+                                            <div class="mb-2">
+                                                <label class="form-label small fw-semibold">Email</label>
+                                                <input type="email" name="email" class="form-control" value="{{ doc.email }}" required>
+                                            </div>
+                                            <div class="mb-2">
+                                                <label class="form-label small fw-semibold">Specialization</label>
+                                                <input type="text" name="specialization" class="form-control" value="{{ doc.specialization }}" required>
+                                            </div>
+                                            <div class="mb-2">
+                                                <label class="form-label small fw-semibold">Qualification</label>
+                                                <input type="text" name="qualification" class="form-control" value="{{ doc.qualification }}" required>
+                                            </div>
+                                            <div class="mb-2">
+                                                <label class="form-label small fw-semibold">Phone</label>
+                                                <input type="text" name="phone" class="form-control" value="{{ doc.phone }}" required>
+                                            </div>
+                                            <div class="mb-2">
+                                                <label class="form-label small fw-semibold">New Password (leave blank to keep unchanged)</label>
+                                                <input type="password" name="password" class="form-control" minlength="6">
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                            <button type="submit" class="btn btn-hms-primary">Save Changes</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        {% else %}
+                        <tr><td colspan="6" class="text-center text-muted py-4">No doctors registered yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

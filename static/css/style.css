@@ -1,0 +1,327 @@
+/* ============================================================================
+   Hospital Management & Health Report Tracking System
+   Theme: White, Light Blue & Dark Blue Medical Dashboard
+   ============================================================================ */
+
+:root {
+    --hms-dark-blue: #0b3b75;
+    --hms-navy: #072852;
+    --hms-blue: #1976d2;
+    --hms-light-blue: #e9f3ff;
+    --hms-sky: #cfe4ff;
+    --hms-bg: #f6f9fd;
+    --hms-white: #ffffff;
+    --hms-text: #1e293b;
+    --hms-muted: #64748b;
+    --hms-border: #dce8f5;
+    --hms-shadow: 0 4px 16px rgba(11, 59, 117, 0.07);
+}
+
+body {
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background-color: var(--hms-bg);
+    color: var(--hms-text);
+    min-height: 100vh;
+}
+
+/* Top Navigation Bar */
+.hms-navbar {
+    background: linear-gradient(90deg, var(--hms-navy) 0%, var(--hms-dark-blue) 60%, var(--hms-blue) 100%);
+    box-shadow: 0 2px 10px rgba(7, 40, 82, 0.15);
+    z-index: 1030;
+}
+
+.hms-navbar .navbar-brand {
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    color: var(--hms-white);
+}
+
+.hms-brand-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background-color: rgba(255, 255, 255, 0.18);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--hms-white);
+}
+
+/* Dashboard Layout & Sidebar */
+.hms-wrapper {
+    display: flex;
+    min-height: calc(100vh - 58px);
+}
+
+.hms-sidebar {
+    width: 255px;
+    flex-shrink: 0;
+    background-color: var(--hms-white);
+    border-right: 1px solid var(--hms-border);
+    padding: 1.25rem 0.9rem;
+    transition: transform 0.25s ease;
+}
+
+.hms-sidebar-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--hms-muted);
+    padding: 0 0.75rem;
+    margin-bottom: 0.65rem;
+}
+
+.hms-sidebar .nav-link {
+    color: var(--hms-text);
+    font-weight: 500;
+    border-radius: 10px;
+    padding: 0.65rem 0.9rem;
+    margin-bottom: 0.28rem;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    transition: all 0.18s ease;
+}
+
+.hms-sidebar .nav-link i {
+    color: var(--hms-blue);
+    font-size: 1.05rem;
+}
+
+.hms-sidebar .nav-link:hover {
+    background-color: var(--hms-light-blue);
+    color: var(--hms-dark-blue);
+}
+
+.hms-sidebar .nav-link.active {
+    background: linear-gradient(90deg, var(--hms-dark-blue), var(--hms-blue));
+    color: var(--hms-white);
+    box-shadow: 0 4px 10px rgba(25, 118, 210, 0.24);
+}
+
+.hms-sidebar .nav-link.active i {
+    color: var(--hms-white);
+}
+
+.hms-main {
+    flex: 1;
+    padding: 1.5rem;
+    min-width: 0;
+}
+
+/* Cards & Statistic Tiles */
+.hms-card {
+    background-color: var(--hms-white);
+    border: 1px solid var(--hms-border);
+    border-radius: 14px;
+    box-shadow: var(--hms-shadow);
+}
+
+.hms-card-header {
+    background-color: var(--hms-white);
+    border-bottom: 1px solid var(--hms-border);
+    padding: 1rem 1.25rem;
+    border-top-left-radius: 14px !important;
+    border-top-right-radius: 14px !important;
+}
+
+.stat-card {
+    background-color: var(--hms-white);
+    border: 1px solid var(--hms-border);
+    border-radius: 14px;
+    padding: 1.25rem;
+    box-shadow: var(--hms-shadow);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    height: 100%;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(11, 59, 117, 0.11);
+}
+
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background-color: var(--hms-light-blue);
+    color: var(--hms-dark-blue);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+}
+
+.stat-value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--hms-dark-blue);
+    line-height: 1.1;
+}
+
+.stat-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--hms-muted);
+    margin-bottom: 0.3rem;
+}
+
+/* Hero Section (Home Page) */
+.hms-hero {
+    background: linear-gradient(135deg, var(--hms-navy) 0%, var(--hms-dark-blue) 52%, var(--hms-blue) 100%);
+    color: var(--hms-white);
+    border-radius: 18px;
+    padding: 3rem 2.25rem;
+    box-shadow: 0 10px 28px rgba(7, 40, 82, 0.18);
+}
+
+.hms-hero-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background-color: rgba(255, 255, 255, 0.16);
+    color: var(--hms-white);
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+/* Tables */
+.table.hms-table thead th {
+    background-color: var(--hms-light-blue);
+    color: var(--hms-dark-blue);
+    font-weight: 600;
+    font-size: 0.84rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    border-bottom: 1px solid var(--hms-sky);
+    white-space: nowrap;
+}
+
+.table.hms-table td {
+    vertical-align: middle;
+    border-color: #edf3fa;
+}
+
+/* Buttons */
+.btn-hms-primary {
+    background-color: var(--hms-dark-blue);
+    border-color: var(--hms-dark-blue);
+    color: var(--hms-white);
+    border-radius: 9px;
+    font-weight: 500;
+}
+
+.btn-hms-primary:hover,
+.btn-hms-primary:focus {
+    background-color: var(--hms-navy);
+    border-color: var(--hms-navy);
+    color: var(--hms-white);
+}
+
+.btn-hms-outline {
+    border: 1px solid var(--hms-blue);
+    color: var(--hms-dark-blue);
+    background-color: var(--hms-white);
+    border-radius: 9px;
+    font-weight: 500;
+}
+
+.btn-hms-outline:hover {
+    background-color: var(--hms-light-blue);
+    color: var(--hms-dark-blue);
+}
+
+/* Status Badges */
+.badge-status {
+    padding: 0.4em 0.75em;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.76rem;
+}
+
+.badge-pending {
+    background-color: #fff4db;
+    color: #9a6700;
+}
+
+.badge-processing,
+.badge-approved {
+    background-color: #dff0ff;
+    color: #0b5394;
+}
+
+.badge-completed {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.badge-rejected {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+/* Form Controls */
+.form-control,
+.form-select {
+    border-radius: 9px;
+    border-color: #cbd9ea;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--hms-blue);
+    box-shadow: 0 0 0 0.2rem rgba(25, 118, 210, 0.16);
+}
+
+/* Auth Card */
+.auth-card {
+    max-width: 520px;
+    margin: 2rem auto;
+}
+
+.auth-card-wide {
+    max-width: 740px;
+    margin: 1.5rem auto;
+}
+
+/* Page Header */
+.page-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.35rem;
+}
+
+.page-title {
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--hms-dark-blue);
+    margin: 0;
+}
+
+/* Responsive Sidebar for Mobile */
+@media (max-width: 991.98px) {
+    .hms-sidebar {
+        position: fixed;
+        top: 56px;
+        left: 0;
+        bottom: 0;
+        z-index: 1025;
+        transform: translateX(-100%);
+        box-shadow: 4px 0 18px rgba(0, 0, 0, 0.12);
+    }
+
+    .hms-sidebar.show {
+        transform: translateX(0);
+    }
+
+    .hms-main {
+        padding: 1rem;
+    }
+}

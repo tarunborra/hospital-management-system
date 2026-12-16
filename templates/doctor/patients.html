@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Assigned Patients - Doctor Portal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2 class="page-title">Assigned Patients</h2>
+        <p class="text-muted small mb-0">Patients with appointments or prescriptions under {{ doctor.full_name }}</p>
+    </div>
+</div>
+
+<div class="hms-card">
+    <div class="hms-card-header">
+        <h6 class="fw-bold text-primary mb-0"><i class="bi bi-people me-2"></i>Patients ({{ patients|length }})</h6>
+    </div>
+    <div class="table-responsive">
+        <table class="table hms-table mb-0">
+            <thead>
+                <tr>
+                    <th>Patient ID</th>
+                    <th>Full Name</th>
+                    <th>Age / Gender</th>
+                    <th>Blood Group</th>
+                    <th>Contact</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in patients %}
+                <tr>
+                    <td>#{{ p.id }}</td>
+                    <td class="fw-semibold">{{ p.full_name }}</td>
+                    <td>{{ p.age }} yrs / {{ p.gender }}</td>
+                    <td><span class="badge bg-danger-subtle text-danger fw-bold">{{ p.blood_group }}</span></td>
+                    <td class="small">
+                        <div>{{ p.phone }}</div>
+                        <div class="text-muted">{{ p.email }}</div>
+                    </td>
+                    <td>
+                        <a href="{{ url_for('doctor_patient_detail', patient_id=p.id) }}" class="btn btn-sm btn-hms-primary">
+                            <i class="bi bi-folder2-open me-1"></i> View Details &amp; Reports
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center text-muted py-4">No assigned patients yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

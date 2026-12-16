@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Book Appointment - Patient Portal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2 class="page-title">Book Appointment</h2>
+        <p class="text-muted small mb-0">Select a doctor and preferred date for consultation</p>
+    </div>
+    <a href="{{ url_for('patient_appointments') }}" class="btn btn-hms-outline btn-sm">
+        <i class="bi bi-arrow-left me-1"></i> View My Appointments
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="hms-card p-4">
+            <h6 class="fw-bold text-primary border-bottom pb-2 mb-3">
+                <i class="bi bi-calendar-plus me-2"></i>Appointment Request Form
+            </h6>
+            <form method="POST" action="{{ url_for('patient_book_appointment') }}">
+                <div class="mb-3">
+                    <label for="doctor_id" class="form-label fw-semibold">Select Doctor</label>
+                    <select class="form-select" id="doctor_id" name="doctor_id" required>
+                        <option value="">-- Choose a Doctor --</option>
+                        {% for doc in doctors %}
+                        <option value="{{ doc.id }}">{{ doc.full_name }} ({{ doc.specialization }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="appointment_date" class="form-label fw-semibold">Appointment Date</label>
+                    <input type="date" class="form-control" id="appointment_date" name="appointment_date"
+                           min="{{ today }}" value="{{ today }}" required>
+                </div>
+
+                <div class="mb-4">
+                    <label for="reason" class="form-label fw-semibold">Reason / Symptoms</label>
+                    <textarea class="form-control" id="reason" name="reason" rows="3"
+                              placeholder="Describe your symptoms or purpose of visit..." required></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-hms-primary w-100 py-2 fw-semibold">
+                    <i class="bi bi-send-check me-1"></i> Submit Appointment Request
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="hms-card">
+            <div class="hms-card-header">
+                <h6 class="fw-bold text-primary mb-0"><i class="bi bi-person-badge me-2"></i>Available Doctors</h6>
+            </div>
+            <div class="table-responsive">
+                <table class="table hms-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Doctor</th>
+                            <th>Specialization</th>
+                            <th>Qualification</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for doc in doctors %}
+                        <tr>
+                            <td class="fw-semibold">{{ doc.full_name }}</td>
+                            <td><span class="badge bg-primary-subtle text-primary">{{ doc.specialization }}</span></td>
+                            <td class="small">{{ doc.qualification }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="3" class="text-center text-muted py-4">No doctors available.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

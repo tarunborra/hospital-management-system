@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Medical History & Prescriptions - Patient Portal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2 class="page-title">Medical History &amp; Prescriptions</h2>
+        <p class="text-muted small mb-0">Consultations, diagnoses, and medications prescribed by your doctors</p>
+    </div>
+</div>
+
+<div class="hms-card">
+    <div class="hms-card-header">
+        <h6 class="fw-bold text-primary mb-0"><i class="bi bi-journal-medical me-2"></i>Prescriptions ({{ prescriptions|length }})</h6>
+    </div>
+    <div class="table-responsive">
+        <table class="table hms-table mb-0">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Date</th>
+                    <th>Doctor</th>
+                    <th>Diagnosis</th>
+                    <th>Prescription Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pr in prescriptions %}
+                <tr>
+                    <td>#{{ pr.id }}</td>
+                    <td class="small">{{ pr.created_at.strftime('%Y-%m-%d %H:%M') if pr.created_at else '' }}</td>
+                    <td>
+                        <div class="fw-semibold">{{ pr.doctor_name }}</div>
+                        <div class="small text-muted">{{ pr.specialization }}</div>
+                    </td>
+                    <td class="fw-semibold text-primary">{{ pr.diagnosis }}</td>
+                    <td class="small" style="white-space: pre-line;">{{ pr.prescription_details }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-center text-muted py-4">No prescriptions found in your medical history.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} - {{ title }}{% endblock %}
+
+{% block public_content %}
+<div class="auth-card text-center">
+    <div class="hms-card p-5">
+        <div class="stat-icon mx-auto mb-3"><i class="bi bi-exclamation-triangle"></i></div>
+        <h1 class="display-5 fw-bold text-primary">{{ code }}</h1>
+        <h4 class="fw-bold mb-2">{{ title }}</h4>
+        <p class="text-muted mb-4">{{ message }}</p>
+        <a href="{{ url_for('index') }}" class="btn btn-hms-primary px-4">
+            <i class="bi bi-house-door me-1"></i> Return Home
+        </a>
+    </div>
+</div>
+{% endblock %}

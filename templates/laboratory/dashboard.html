@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Laboratory Dashboard - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2 class="page-title">Laboratory Dashboard</h2>
+        <p class="text-muted small mb-0">
+            Staff: {{ staff.full_name if staff else session.get('full_name') }}
+            {% if staff %}&bull; Phone: {{ staff.phone }}{% endif %}
+        </p>
+    </div>
+    <a href="{{ url_for('laboratory_upload_report') }}" class="btn btn-hms-primary btn-sm">
+        <i class="bi bi-cloud-arrow-up me-1"></i> Upload PDF Report
+    </a>
+</div>
+
+<!-- Lab Statistics Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-label">Total Reports</div>
+                    <div class="stat-value">{{ stats.total_reports }}</div>
+                </div>
+                <div class="stat-icon"><i class="bi bi-file-earmark-medical"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-label">Pending</div>
+                    <div class="stat-value">{{ stats.pending_reports }}</div>
+                </div>
+                <div class="stat-icon"><i class="bi bi-hourglass-top"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-label">Processing</div>
+                    <div class="stat-value">{{ stats.processing_reports }}</div>
+                </div>
+                <div class="stat-icon"><i class="bi bi-gear"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-label">Completed</div>
+                    <div class="stat-value">{{ stats.completed_reports }}</div>
+                </div>
+                <div class="stat-icon"><i class="bi bi-check2-circle"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-label">Patients</div>
+                    <div class="stat-value">{{ stats.total_patients }}</div>
+                </div>
+                <div class="stat-icon"><i class="bi bi-people"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Reports Table -->
+<div class="hms-card">
+    <div class="hms-card-header d-flex justify-content-between align-items-center">
+        <h6 class="fw-bold text-primary mb-0"><i class="bi bi-clipboard2-pulse me-2"></i>Recently Uploaded Reports</h6>
+        <a href="{{ url_for('laboratory_reports') }}" class="btn btn-sm btn-hms-outline">Manage All Reports</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table hms-table mb-0">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Patient</th>
+                    <th>Report Title</th>
+                    <th>Uploaded Date</th>
+                    <th>Status</th>
+                    <th>PDF</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in recent_reports %}
+                <tr>
+                    <td>#{{ r.id }}</td>
+                    <td class="fw-semibold">{{ r.patient_name }}</td>
+                    <td>{{ r.report_title }}</td>
+                    <td class="small">{{ r.uploaded_at.strftime('%Y-%m-%d %H:%M') if r.uploaded_at else '' }}</td>
+                    <td><span class="badge-status badge-{{ r.report_status|lower }}">{{ r.report_status }}</span></td>
+                    <td>
+                        <a href="{{ url_for('download_report', report_id=r.id) }}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-download"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center text-muted py-4">No reports uploaded yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

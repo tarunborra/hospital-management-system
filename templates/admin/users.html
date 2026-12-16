@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Manage User Accounts - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2 class="page-title">User Accounts</h2>
+        <p class="text-muted small mb-0">View and manage all system user accounts by role</p>
+    </div>
+    <form method="GET" action="{{ url_for('admin_users') }}" class="d-flex gap-2">
+        <select name="role" class="form-select form-select-sm" onchange="this.form.submit()">
+            <option value="">All Roles</option>
+            {% for r in ['admin', 'doctor', 'patient', 'laboratory'] %}
+            <option value="{{ r }}" {% if role_filter == r %}selected{% endif %}>{{ r|title }}</option>
+            {% endfor %}
+        </select>
+    </form>
+</div>
+
+<div class="hms-card">
+    <div class="hms-card-header">
+        <h6 class="fw-bold text-primary mb-0"><i class="bi bi-shield-lock me-2"></i>Registered Accounts ({{ users|length }})</h6>
+    </div>
+    <div class="table-responsive">
+        <table class="table hms-table mb-0">
+            <thead>
+                <tr>
+                    <th>User ID</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Created At</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>#{{ u.id }}</td>
+                    <td class="fw-semibold">@{{ u.username }}</td>
+                    <td>{{ u.email }}</td>
+                    <td><span class="badge bg-primary-subtle text-primary text-uppercase">{{ u.role }}</span></td>
+                    <td class="small">{{ u.created_at.strftime('%Y-%m-%d %H:%M') if u.created_at else '' }}</td>
+                    <td>
+                        {% if u.id != session.get('user_id') %}
+                        <form method="POST" action="{{ url_for('admin_delete_user', user_id=u.id) }}"
+                              class="confirm-delete" data-confirm="Delete user @{{ u.username }}?">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                <i class="bi bi-trash"></i> Delete
+                            </button>
+                        </form>
+                        {% else %}
+                        <span class="badge bg-light text-muted border">Active Session</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center text-muted py-4">No user accounts found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
