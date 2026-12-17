@@ -13,9 +13,20 @@
     --hms-sky: #cfe4fb;
     --hms-bg: #f2f7fd;
     --hms-white: #ffffff;
+    --hms-surface: #ffffff;
+    --hms-surface-soft: rgba(248, 251, 255, 0.78);
+    --hms-navbar-bg: rgba(255, 255, 255, 0.9);
+    --hms-sidebar-bg: rgba(255, 255, 255, 0.94);
+    --hms-mobile-nav-bg: rgba(255, 255, 255, 0.96);
+    --hms-hero-bg: linear-gradient(145deg, #ffffff 0%, #edf5ff 55%, #dfeeff 100%);
+    --hms-preview-bg: rgba(255, 255, 255, 0.88);
     --hms-text: #12263f;
+    --hms-heading: #0a2e57;
     --hms-muted: #5f738c;
     --hms-border: rgba(15, 68, 126, 0.1);
+    --hms-input-border: #cad9ea;
+    --hms-table-border: #edf3fa;
+    --hms-table-hover: rgba(234, 243, 253, 0.45);
     --hms-shadow-sm: 0 2px 10px rgba(10, 46, 87, 0.04);
     --hms-shadow: 0 10px 30px rgba(10, 46, 87, 0.06);
     --hms-shadow-lg: 0 18px 42px rgba(10, 46, 87, 0.1);
@@ -23,6 +34,34 @@
     --hms-radius-sm: 11px;
     --hms-navbar-h: 64px;
     --hms-mobile-nav-h: 64px;
+}
+
+[data-bs-theme="dark"] {
+    --hms-navy: #e8f1ff;
+    --hms-dark-blue: #60a5fa;
+    --hms-blue: #3b82f6;
+    --hms-blue-soft: #93c5fd;
+    --hms-light-blue: rgba(59, 130, 246, 0.16);
+    --hms-sky: rgba(96, 165, 250, 0.26);
+    --hms-bg: #07111e;
+    --hms-white: #0f1d30;
+    --hms-surface: #0f1d30;
+    --hms-surface-soft: rgba(19, 36, 59, 0.85);
+    --hms-navbar-bg: rgba(10, 21, 36, 0.88);
+    --hms-sidebar-bg: rgba(13, 26, 44, 0.96);
+    --hms-mobile-nav-bg: rgba(11, 23, 39, 0.96);
+    --hms-hero-bg: linear-gradient(145deg, #0c192c 0%, #102542 58%, #133159 100%);
+    --hms-preview-bg: rgba(15, 29, 48, 0.9);
+    --hms-text: #e2ecf8;
+    --hms-heading: #f0f6ff;
+    --hms-muted: #94a8c3;
+    --hms-border: rgba(148, 197, 255, 0.13);
+    --hms-input-border: rgba(148, 197, 255, 0.22);
+    --hms-table-border: rgba(148, 197, 255, 0.09);
+    --hms-table-hover: rgba(59, 130, 246, 0.1);
+    --hms-shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
+    --hms-shadow: 0 12px 30px rgba(0, 0, 0, 0.34);
+    --hms-shadow-lg: 0 20px 44px rgba(0, 0, 0, 0.45);
 }
 
 *,
@@ -39,23 +78,37 @@ html {
 body {
     font-family: "Plus Jakarta Sans", "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
     background:
-        radial-gradient(circle at 12% 8%, rgba(24, 112, 195, 0.08) 0%, transparent 38%),
+        radial-gradient(circle at 12% 8%, rgba(24, 112, 195, 0.09) 0%, transparent 38%),
         radial-gradient(circle at 88% 18%, rgba(59, 142, 224, 0.09) 0%, transparent 36%),
         var(--hms-bg);
     color: var(--hms-text);
     min-height: 100vh;
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
+    transition: background-color 0.22s ease, color 0.22s ease;
 }
 
-/* Override Bootstrap primary utilities for cohesive medical blue */
+/* Override Bootstrap primary/dark utilities for cohesive light & dark medical palette */
 .text-primary {
     color: var(--hms-dark-blue) !important;
 }
 
+[data-bs-theme="dark"] .text-dark {
+    color: var(--hms-heading) !important;
+}
+
+[data-bs-theme="dark"] .text-muted {
+    color: var(--hms-muted) !important;
+}
+
 a {
-    color: var(--hms-blue);
+    color: var(--hms-blue-soft);
     transition: color 0.15s ease;
+}
+
+[data-bs-theme="light"] a,
+:root:not([data-bs-theme="dark"]) a {
+    color: var(--hms-blue);
 }
 
 a:hover {
@@ -67,7 +120,7 @@ a:hover {
    ============================================================================ */
 .hms-navbar {
     min-height: var(--hms-navbar-h);
-    background: rgba(255, 255, 255, 0.9);
+    background: var(--hms-navbar-bg);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     border-bottom: 1px solid var(--hms-border);
@@ -78,7 +131,7 @@ a:hover {
 .hms-navbar .navbar-brand {
     font-weight: 800;
     letter-spacing: -0.02em;
-    color: var(--hms-navy);
+    color: var(--hms-heading);
     font-size: 1.12rem;
 }
 
@@ -87,7 +140,7 @@ a:hover {
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--hms-blue);
+    color: var(--hms-dark-blue);
     display: block;
     line-height: 1;
 }
@@ -96,13 +149,43 @@ a:hover {
     width: 38px;
     height: 38px;
     border-radius: 12px;
-    background: linear-gradient(135deg, var(--hms-navy) 0%, var(--hms-blue) 100%);
+    background: linear-gradient(135deg, #0a2e57 0%, #1870c3 100%);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    color: var(--hms-white);
+    color: #ffffff;
     box-shadow: 0 6px 14px rgba(24, 112, 195, 0.25);
     flex-shrink: 0;
+}
+
+.hms-theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.42rem;
+    min-height: 36px;
+    padding: 0.35rem 0.78rem;
+    border-radius: 999px;
+    border: 1px solid var(--hms-border);
+    background: var(--hms-surface);
+    color: var(--hms-heading);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: var(--hms-shadow-sm);
+    transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.hms-theme-toggle:hover,
+.hms-theme-toggle:focus {
+    background: var(--hms-light-blue);
+    border-color: var(--hms-sky);
+    color: var(--hms-dark-blue);
+}
+
+.hms-theme-toggle i {
+    color: var(--hms-dark-blue);
+    font-size: 0.92rem;
 }
 
 .hms-nav-toggle {
@@ -141,8 +224,8 @@ a:hover {
     width: 28px;
     height: 28px;
     border-radius: 50%;
-    background: linear-gradient(135deg, var(--hms-dark-blue), var(--hms-blue));
-    color: var(--hms-white);
+    background: linear-gradient(135deg, #0f447e, #1870c3);
+    color: #ffffff;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -174,13 +257,13 @@ a:hover {
 .hms-sidebar {
     width: 256px;
     flex-shrink: 0;
-    background-color: rgba(255, 255, 255, 0.94);
+    background-color: var(--hms-sidebar-bg);
     backdrop-filter: blur(10px);
     border-right: 1px solid var(--hms-border);
     padding: 1.25rem 0.9rem;
     display: flex;
     flex-direction: column;
-    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.22s ease;
 }
 
 .hms-sidebar-header {
@@ -234,14 +317,14 @@ a:hover {
 }
 
 .hms-sidebar .nav-link.active {
-    background: linear-gradient(135deg, var(--hms-navy) 0%, var(--hms-blue) 100%);
-    color: var(--hms-white);
+    background: linear-gradient(135deg, #0a2e57 0%, #1870c3 100%);
+    color: #ffffff;
     font-weight: 600;
     box-shadow: 0 8px 18px rgba(24, 112, 195, 0.24);
 }
 
 .hms-sidebar .nav-link.active i {
-    color: var(--hms-white);
+    color: #ffffff;
 }
 
 .hms-sidebar-footer {
@@ -287,7 +370,7 @@ a:hover {
 }
 
 .hms-card-header {
-    background-color: rgba(248, 251, 255, 0.75);
+    background-color: var(--hms-surface-soft);
     border-bottom: 1px solid var(--hms-border);
     padding: 1rem 1.25rem;
 }
@@ -313,7 +396,7 @@ a:hover {
     width: 46px;
     height: 46px;
     border-radius: 13px;
-    background: linear-gradient(135deg, var(--hms-light-blue) 0%, #dcebfb 100%);
+    background: linear-gradient(135deg, var(--hms-light-blue) 0%, var(--hms-sky) 100%);
     color: var(--hms-dark-blue);
     display: inline-flex;
     align-items: center;
@@ -342,9 +425,9 @@ a:hover {
    CarePlus Hero Section & Minimal Dashboard Preview (Home Page)
    ============================================================================ */
 .hms-hero {
-    background: linear-gradient(145deg, #ffffff 0%, #edf5ff 55%, #dfeeff 100%);
-    color: var(--hms-navy);
-    border: 1px solid rgba(24, 112, 195, 0.14);
+    background: var(--hms-hero-bg);
+    color: var(--hms-heading);
+    border: 1px solid var(--hms-border);
     border-radius: 24px;
     padding: 2.75rem 2.5rem 0;
     box-shadow: var(--hms-shadow-lg);
@@ -398,12 +481,12 @@ a:hover {
 
 /* Minimal SaaS Preview Card (Replaces heavy photos cleanly) */
 .hms-preview-shell {
-    background: rgba(255, 255, 255, 0.88);
+    background: var(--hms-preview-bg);
     backdrop-filter: blur(12px);
-    border: 1px solid rgba(24, 112, 195, 0.16);
+    border: 1px solid var(--hms-border);
     border-radius: 20px;
     padding: 1.35rem;
-    box-shadow: 0 14px 34px rgba(10, 46, 87, 0.09);
+    box-shadow: var(--hms-shadow);
 }
 
 .hms-kpi-chip {
@@ -442,8 +525,8 @@ a:hover {
 /* CarePlus Bottom Feature Strip inside Hero */
 .hms-hero-strip {
     margin: 2.25rem -2.5rem 0;
-    background: linear-gradient(90deg, var(--hms-navy) 0%, var(--hms-dark-blue) 60%, #155ca1 100%);
-    color: var(--hms-white);
+    background: linear-gradient(90deg, #0a2e57 0%, #0f447e 60%, #155ca1 100%);
+    color: #ffffff;
     padding: 1.25rem 2.5rem;
 }
 
@@ -458,7 +541,7 @@ a:hover {
     height: 40px;
     border-radius: 11px;
     background: rgba(255, 255, 255, 0.14);
-    color: var(--hms-white);
+    color: #ffffff;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -475,11 +558,13 @@ a:hover {
 
 .table.hms-table {
     margin-bottom: 0;
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--hms-text);
 }
 
 .table.hms-table thead th {
     background-color: var(--hms-light-blue);
-    color: var(--hms-navy);
+    color: var(--hms-heading);
     font-weight: 700;
     font-size: 0.76rem;
     text-transform: uppercase;
@@ -491,7 +576,7 @@ a:hover {
 
 .table.hms-table td {
     vertical-align: middle;
-    border-color: #edf3fa;
+    border-color: var(--hms-table-border);
     padding: 0.85rem 1rem;
     font-size: 0.92rem;
 }
@@ -501,7 +586,7 @@ a:hover {
 }
 
 .table.hms-table tbody tr:hover {
-    background-color: rgba(234, 243, 253, 0.45);
+    background-color: var(--hms-table-hover);
 }
 
 .table.hms-table form.d-flex .form-select-sm {
@@ -522,32 +607,46 @@ a:hover {
 }
 
 .btn-hms-primary {
-    background: linear-gradient(135deg, var(--hms-navy) 0%, var(--hms-dark-blue) 100%);
-    border: 1px solid var(--hms-dark-blue);
-    color: var(--hms-white);
+    background: linear-gradient(135deg, #0a2e57 0%, #0f447e 100%);
+    border: 1px solid #0f447e;
+    color: #ffffff;
     box-shadow: 0 4px 12px rgba(15, 68, 126, 0.18);
 }
 
 .btn-hms-primary:hover,
 .btn-hms-primary:focus {
-    background: linear-gradient(135deg, #072242 0%, var(--hms-navy) 100%);
-    border-color: var(--hms-navy);
-    color: var(--hms-white);
+    background: linear-gradient(135deg, #072242 0%, #0a2e57 100%);
+    border-color: #0a2e57;
+    color: #ffffff;
     transform: translateY(-1px);
     box-shadow: 0 6px 16px rgba(15, 68, 126, 0.25);
+}
+
+[data-bs-theme="dark"] .btn-hms-primary {
+    background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+    border-color: #3b82f6;
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+}
+
+[data-bs-theme="dark"] .btn-hms-primary:hover,
+[data-bs-theme="dark"] .btn-hms-primary:focus {
+    background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+    border-color: #60a5fa;
+    color: #ffffff;
 }
 
 .btn-hms-outline {
     border: 1px solid rgba(24, 112, 195, 0.35);
     color: var(--hms-dark-blue);
-    background-color: var(--hms-white);
+    background-color: var(--hms-surface);
 }
 
 .btn-hms-outline:hover,
 .btn-hms-outline:focus {
     background-color: var(--hms-light-blue);
     border-color: var(--hms-blue);
-    color: var(--hms-navy);
+    color: var(--hms-heading);
 }
 
 /* ============================================================================
@@ -586,21 +685,65 @@ a:hover {
     color: #991b1b;
 }
 
+/* Dark Mode Status Badges & Surface Polish */
+[data-bs-theme="dark"] .badge-pending {
+    background-color: rgba(245, 158, 11, 0.18);
+    color: #fcd34d;
+}
+
+[data-bs-theme="dark"] .badge-processing,
+[data-bs-theme="dark"] .badge-approved {
+    background-color: rgba(59, 130, 246, 0.2);
+    color: #93c5fd;
+}
+
+[data-bs-theme="dark"] .badge-completed {
+    background-color: rgba(34, 197, 94, 0.18);
+    color: #86efac;
+}
+
+[data-bs-theme="dark"] .badge-rejected {
+    background-color: rgba(239, 68, 68, 0.2);
+    color: #fca5a5;
+}
+
+[data-bs-theme="dark"] .modal-content {
+    background-color: var(--hms-surface);
+    border-color: var(--hms-border);
+    color: var(--hms-text);
+}
+
+[data-bs-theme="dark"] .modal-header,
+[data-bs-theme="dark"] .modal-footer {
+    border-color: var(--hms-border);
+}
+
+[data-bs-theme="dark"] .btn-light {
+    background-color: rgba(148, 197, 255, 0.12);
+    border-color: var(--hms-border);
+    color: var(--hms-heading);
+}
+
+[data-bs-theme="dark"] .hms-sidebar-backdrop {
+    background: rgba(2, 6, 14, 0.65);
+}
+
 /* ============================================================================
    Form Controls & Auth Cards
    ============================================================================ */
 .form-label {
-    color: var(--hms-navy);
+    color: var(--hms-heading);
     font-size: 0.87rem;
 }
 
 .form-control,
 .form-select {
     border-radius: 10px;
-    border-color: #cad9ea;
+    border-color: var(--hms-input-border);
     padding: 0.58rem 0.85rem;
     font-size: 0.94rem;
-    background-color: var(--hms-white);
+    background-color: var(--hms-surface);
+    color: var(--hms-text);
 }
 
 .form-select-sm,
@@ -702,7 +845,7 @@ a:hover {
         right: 0;
         bottom: 0;
         height: var(--hms-mobile-nav-h);
-        background: rgba(255, 255, 255, 0.96);
+        background: var(--hms-mobile-nav-bg);
         backdrop-filter: blur(14px);
         -webkit-backdrop-filter: blur(14px);
         border-top: 1px solid var(--hms-border);

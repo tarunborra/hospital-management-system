@@ -3,6 +3,39 @@
 // ============================================================================
 
 document.addEventListener("DOMContentLoaded", function () {
+    // 0. Light / Dark Theme Toggle with Persistence
+    const themeToggle = document.getElementById("themeToggle");
+    const themeToggleIcon = document.getElementById("themeToggleIcon");
+    const themeToggleLabel = document.getElementById("themeToggleLabel");
+
+    function syncThemeUI(theme) {
+        const isDark = theme === "dark";
+        document.documentElement.setAttribute("data-bs-theme", theme);
+        if (themeToggle) {
+            themeToggle.setAttribute("aria-pressed", String(isDark));
+            themeToggle.setAttribute("title", isDark ? "Switch to Light mode" : "Switch to Dark mode");
+        }
+        if (themeToggleIcon) {
+            themeToggleIcon.className = isDark ? "bi bi-sun-fill" : "bi bi-moon-stars-fill";
+        }
+        if (themeToggleLabel) {
+            themeToggleLabel.textContent = isDark ? "Light" : "Dark";
+        }
+    }
+
+    syncThemeUI(document.documentElement.getAttribute("data-bs-theme") === "dark" ? "dark" : "light");
+
+    if (themeToggle) {
+        themeToggle.addEventListener("click", function () {
+            const current = document.documentElement.getAttribute("data-bs-theme") === "dark" ? "dark" : "light";
+            const next = current === "dark" ? "light" : "dark";
+            try {
+                localStorage.setItem("hms-theme", next);
+            } catch (e) {}
+            syncThemeUI(next);
+        });
+    }
+
     // 1. Mobile Sidebar Drawer + Backdrop Control
     const sidebarToggle = document.getElementById("sidebarToggle");
     const mobileNavMenuBtn = document.getElementById("mobileNavMenuBtn");
