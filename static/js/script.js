@@ -3,12 +3,62 @@
 // ============================================================================
 
 document.addEventListener("DOMContentLoaded", function () {
-    // 1. Mobile Sidebar Toggle
+    // 1. Mobile Sidebar Drawer + Backdrop Control
     const sidebarToggle = document.getElementById("sidebarToggle");
+    const mobileNavMenuBtn = document.getElementById("mobileNavMenuBtn");
+    const sidebarClose = document.getElementById("sidebarClose");
     const sidebar = document.getElementById("hmsSidebar");
-    if (sidebarToggle && sidebar) {
+    const backdrop = document.getElementById("hmsSidebarBackdrop");
+
+    function openSidebar() {
+        if (!sidebar) return;
+        sidebar.classList.add("show");
+        if (backdrop) backdrop.classList.add("show");
+        document.body.style.overflow = "hidden";
+    }
+
+    function closeSidebar() {
+        if (!sidebar) return;
+        sidebar.classList.remove("show");
+        if (backdrop) backdrop.classList.remove("show");
+        document.body.style.overflow = "";
+    }
+
+    if (sidebarToggle) {
         sidebarToggle.addEventListener("click", function () {
-            sidebar.classList.toggle("show");
+            if (sidebar && sidebar.classList.contains("show")) {
+                closeSidebar();
+            } else {
+                openSidebar();
+            }
+        });
+    }
+
+    if (mobileNavMenuBtn) {
+        mobileNavMenuBtn.addEventListener("click", openSidebar);
+    }
+
+    if (sidebarClose) {
+        sidebarClose.addEventListener("click", closeSidebar);
+    }
+
+    if (backdrop) {
+        backdrop.addEventListener("click", closeSidebar);
+    }
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            closeSidebar();
+        }
+    });
+
+    if (sidebar) {
+        sidebar.querySelectorAll(".nav-link").forEach(function (link) {
+            link.addEventListener("click", function () {
+                if (window.innerWidth < 992) {
+                    closeSidebar();
+                }
+            });
         });
     }
 

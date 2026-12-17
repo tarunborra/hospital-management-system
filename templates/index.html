@@ -1,74 +1,151 @@
 {% extends "base.html" %}
-{% block title %}Home - Hospital Management & Health Report Tracking System{% endblock %}
+{% block title %}MedTrack CarePlus - Hospital Management & Health Report Tracking{% endblock %}
 
 {% block public_content %}
 <section class="hms-hero mb-4">
     <div class="row align-items-center g-4">
-        <div class="col-lg-8">
+        <div class="col-lg-6">
             <span class="hms-hero-pill mb-3">
-                <i class="bi bi-heart-pulse-fill"></i> Digital Healthcare & Diagnostics Platform
+                <i class="bi bi-heart-pulse-fill text-primary"></i> Digital Healthcare &amp; Diagnostics
             </span>
-            <h1 class="display-6 fw-bold mb-3">Hospital Management and Health Report Tracking System</h1>
-            <p class="lead opacity-90 mb-4">
-                A unified portal for Administrators, Doctors, Patients, and Laboratory Staff to manage appointments,
-                medical diagnoses, prescriptions, and trackable PDF health reports securely.
+            <h1 class="hms-hero-title mb-3">
+                The Hospital of The <span>Future, Today</span>
+            </h1>
+            <p class="hms-hero-sub mb-4">
+                A unified CarePlus workspace for Administrators, Doctors, Patients, and Laboratory Staff—built for
+                effortless appointment scheduling, digital prescriptions, and live PDF health report tracking.
             </p>
             <div class="d-flex flex-wrap gap-2">
-                <a href="{{ url_for('login') }}" class="btn btn-light text-primary fw-semibold px-4 py-2">
-                    <i class="bi bi-box-arrow-in-right me-1"></i> Portal Login
+                <a href="{{ url_for('login') }}" class="btn btn-hms-primary btn-pill px-4 py-2">
+                    Make an Appointment <i class="bi bi-arrow-right ms-1"></i>
                 </a>
-                <a href="{{ url_for('register') }}" class="btn btn-outline-light fw-semibold px-4 py-2">
-                    <i class="bi bi-person-plus me-1"></i> Patient Registration
+                <a href="{{ url_for('register') }}" class="btn btn-hms-outline btn-pill px-4 py-2">
+                    Patient Registration <i class="bi bi-person-plus ms-1"></i>
                 </a>
             </div>
         </div>
-        <div class="col-lg-4">
-            <div class="bg-white text-dark rounded-4 p-4 shadow">
-                <h6 class="text-uppercase text-primary fw-bold small mb-3">Live System Overview</h6>
-                <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2">
-                    <span class="text-muted"><i class="bi bi-person-badge me-2 text-primary"></i>Registered Doctors</span>
-                    <span class="fw-bold fs-5 text-primary">{{ stats.doctors }}</span>
+
+        <div class="col-lg-6">
+            <!-- Minimal SaaS Overview Widget (No heavy images) -->
+            <div class="hms-preview-shell">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="stat-icon" style="width: 36px; height: 36px; font-size: 1rem;">
+                            <i class="bi bi-activity"></i>
+                        </span>
+                        <div>
+                            <div class="fw-bold small text-primary">Live CarePlus Overview</div>
+                            <div class="text-muted" style="font-size: 0.74rem;">Real-time hospital telemetry</div>
+                        </div>
+                    </div>
+                    <span class="badge-status badge-completed">
+                        <i class="bi bi-circle-fill" style="font-size: 0.45rem;"></i> Online
+                    </span>
                 </div>
-                <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2">
-                    <span class="text-muted"><i class="bi bi-people me-2 text-primary"></i>Registered Patients</span>
-                    <span class="fw-bold fs-5 text-primary">{{ stats.patients }}</span>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-4">
+                        <div class="hms-kpi-chip text-center text-sm-start">
+                            <div class="hms-kpi-chip-value">{{ stats.doctors }}</div>
+                            <div class="hms-kpi-chip-label">Doctors</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="hms-kpi-chip text-center text-sm-start">
+                            <div class="hms-kpi-chip-value">{{ stats.patients }}</div>
+                            <div class="hms-kpi-chip-label">Patients</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="hms-kpi-chip text-center text-sm-start">
+                            <div class="hms-kpi-chip-value">{{ stats.reports }}</div>
+                            <div class="hms-kpi-chip-label">Lab Reports</div>
+                        </div>
+                    </div>
                 </div>
-                <div class="d-flex justify-content-between align-items-center">
-                    <span class="text-muted"><i class="bi bi-file-earmark-medical me-2 text-primary"></i>Tracked Reports</span>
-                    <span class="fw-bold fs-5 text-primary">{{ stats.reports }}</span>
+
+                <div class="d-flex flex-column gap-2">
+                    <div class="hms-pipeline-row">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-calendar2-check text-primary"></i>
+                            <span class="fw-semibold">Appointment Booking</span>
+                        </div>
+                        <span class="badge-status badge-approved">Instant</span>
+                    </div>
+                    <div class="hms-pipeline-row">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-file-earmark-pdf text-primary"></i>
+                            <span class="fw-semibold">PDF Lab Report Tracking</span>
+                        </div>
+                        <span class="badge-status badge-completed">Live Status</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CarePlus Bottom Feature Strip -->
+    <div class="hms-hero-strip">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="hms-strip-item">
+                    <div class="hms-strip-icon"><i class="bi bi-calendar-heart"></i></div>
+                    <div>
+                        <div class="fw-bold small">Smart Appointments</div>
+                        <div class="opacity-75" style="font-size: 0.78rem;">Book &amp; track specialist visits in seconds</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="hms-strip-item">
+                    <div class="hms-strip-icon"><i class="bi bi-clipboard2-pulse"></i></div>
+                    <div>
+                        <div class="fw-bold small">Live Lab Tracking</div>
+                        <div class="opacity-75" style="font-size: 0.78rem;">Pending, Processing &amp; Completed PDF status</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="hms-strip-item">
+                    <div class="hms-strip-icon"><i class="bi bi-shield-check"></i></div>
+                    <div>
+                        <div class="fw-bold small">Unified Care Records</div>
+                        <div class="opacity-75" style="font-size: 0.78rem;">Role-based access across 4 hospital portals</div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 </section>
 
-<section class="row g-4 mb-4">
-    <div class="col-md-6 col-lg-3">
+<!-- Minimalist Role Portals Grid -->
+<section class="row g-3 g-md-4 mb-4">
+    <div class="col-6 col-lg-3">
         <div class="stat-card">
             <div class="stat-icon mb-3"><i class="bi bi-shield-check"></i></div>
-            <h5 class="fw-bold text-dark">Administrator</h5>
-            <p class="text-muted small mb-0">Manage doctors, laboratory staff, patients, appointments, user accounts, and view all medical reports.</p>
+            <h6 class="fw-bold text-dark mb-1">Administrator</h6>
+            <p class="text-muted small mb-0">Manage doctors, lab staff, patients, appointments, and system accounts.</p>
         </div>
     </div>
-    <div class="col-md-6 col-lg-3">
+    <div class="col-6 col-lg-3">
         <div class="stat-card">
             <div class="stat-icon mb-3"><i class="bi bi-heart-pulse"></i></div>
-            <h5 class="fw-bold text-dark">Doctor</h5>
-            <p class="text-muted small mb-0">View assigned patients, check upcoming appointments, inspect lab reports, and issue diagnoses & prescriptions.</p>
+            <h6 class="fw-bold text-dark mb-1">Doctor</h6>
+            <p class="text-muted small mb-0">Review assigned patients, inspect lab PDFs, and issue prescriptions.</p>
         </div>
     </div>
-    <div class="col-md-6 col-lg-3">
+    <div class="col-6 col-lg-3">
         <div class="stat-card">
             <div class="stat-icon mb-3"><i class="bi bi-person-heart"></i></div>
-            <h5 class="fw-bold text-dark">Patient</h5>
-            <p class="text-muted small mb-0">Register online, book doctor appointments, review medical history, track lab progress, and download PDF reports.</p>
+            <h6 class="fw-bold text-dark mb-1">Patient</h6>
+            <p class="text-muted small mb-0">Book visits, check medical history, and download completed lab reports.</p>
         </div>
     </div>
-    <div class="col-md-6 col-lg-3">
+    <div class="col-6 col-lg-3">
         <div class="stat-card">
             <div class="stat-icon mb-3"><i class="bi bi-eyedropper"></i></div>
-            <h5 class="fw-bold text-dark">Laboratory Staff</h5>
-            <p class="text-muted small mb-0">Upload patient PDF health reports with descriptions and update live tracking status (Pending, Processing, Completed).</p>
+            <h6 class="fw-bold text-dark mb-1">Laboratory Staff</h6>
+            <p class="text-muted small mb-0">Upload PDF diagnostic reports and update live processing status.</p>
         </div>
     </div>
 </section>
