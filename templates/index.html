@@ -149,4 +149,202 @@
         </div>
     </div>
 </section>
+
+<!-- About CarePlus Section (Who We Are, Mission, Vision) -->
+<section class="hms-section" id="about">
+    <div class="mb-3">
+        <span class="hms-section-eyebrow"><i class="bi bi-hospital"></i> About MedTrack CarePlus</span>
+        <h2 class="hms-section-title">Designed for fast, connected patient care</h2>
+        <p class="hms-section-sub mb-0">
+            Built with a minimal, distraction-free interface so patients and clinical teams can manage visits,
+            prescriptions, and lab PDFs effortlessly from desktop or mobile.
+        </p>
+    </div>
+
+    <div class="row g-3 g-md-4">
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="d-flex align-items-center gap-3 mb-2">
+                    <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+                    <h6 class="fw-bold text-dark mb-0">Who We Are</h6>
+                </div>
+                <p class="text-muted small mb-0">
+                    An integrated digital hospital platform connecting patients, specialists, laboratory technicians, and
+                    administrators in one unified workspace.
+                </p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="d-flex align-items-center gap-3 mb-2">
+                    <div class="stat-icon"><i class="bi bi-bullseye"></i></div>
+                    <h6 class="fw-bold text-dark mb-0">Our Mission</h6>
+                </div>
+                <p class="text-muted small mb-0">
+                    Eliminate clinic queues and lost paperwork with real-time appointment approvals, clear digital
+                    prescriptions, and instant lab status updates.
+                </p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="d-flex align-items-center gap-3 mb-2">
+                    <div class="stat-icon"><i class="bi bi-lightbulb"></i></div>
+                    <h6 class="fw-bold text-dark mb-0">Our Vision</h6>
+                </div>
+                <p class="text-muted small mb-0">
+                    Accessible, mobile-first healthcare records where every patient can monitor diagnostic progress and
+                    download verified PDF reports anytime.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How CarePlus Works -->
+<section class="hms-section" id="how-it-works">
+    <div class="mb-3">
+        <span class="hms-section-eyebrow"><i class="bi bi-diagram-3"></i> Simple Workflow</span>
+        <h2 class="hms-section-title">From booking to verified lab PDF in 3 steps</h2>
+    </div>
+
+    <div class="row g-3 g-md-4">
+        <div class="col-md-4">
+            <div class="hms-card p-3 p-md-4 h-100">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="hms-step-badge">01</span>
+                    <h6 class="fw-bold text-dark mb-0">Register &amp; Book Visit</h6>
+                </div>
+                <p class="text-muted small mb-0">
+                    Create a patient account, pick your preferred specialist and date, and track booking confirmation live.
+                </p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="hms-card p-3 p-md-4 h-100">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="hms-step-badge">02</span>
+                    <h6 class="fw-bold text-dark mb-0">Consultation &amp; Rx</h6>
+                </div>
+                <p class="text-muted small mb-0">
+                    Doctors review your medical profile, record diagnoses, and publish digital prescriptions to your history.
+                </p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="hms-card p-3 p-md-4 h-100">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="hms-step-badge">03</span>
+                    <h6 class="fw-bold text-dark mb-0">Live Report Tracking</h6>
+                </div>
+                <p class="text-muted small mb-0">
+                    Follow lab progress from Pending to Processing to Completed, then download your PDF report securely.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Health Sections & Clinical Specialties -->
+<section class="hms-section" id="departments">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+        <div>
+            <span class="hms-section-eyebrow"><i class="bi bi-grid"></i> Health Sections</span>
+            <h2 class="hms-section-title mb-0">Core Care &amp; Diagnostic Departments</h2>
+        </div>
+        <a href="{{ url_for('login') }}" class="btn btn-sm btn-hms-outline btn-pill px-3">
+            Explore Portals <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-6 col-md-4 col-lg-2">
+            <div class="hms-dept-chip">
+                <span class="stat-icon" style="width: 38px; height: 38px; font-size: 1.05rem;"><i class="bi bi-heart-pulse"></i></span>
+                <div>
+                    <div class="fw-bold small text-dark">Cardiology</div>
+                    <div class="text-muted" style="font-size: 0.72rem;">Heart Care</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+            <div class="hms-dept-chip">
+                <span class="stat-icon" style="width: 38px; height: 38px; font-size: 1.05rem;"><i class="bi bi-capsule"></i></span>
+                <div>
+                    <div class="fw-bold small text-dark">General Med</div>
+                    <div class="text-muted" style="font-size: 0.72rem;">Primary Care</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+            <div class="hms-dept-chip">
+                <span class="stat-icon" style="width: 38px; height: 38px; font-size: 1.05rem;"><i class="bi bi-eyedropper"></i></span>
+                <div>
+                    <div class="fw-bold small text-dark">Pathology</div>
+                    <div class="text-muted" style="font-size: 0.72rem;">Lab &amp; Blood</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+            <div class="hms-dept-chip">
+                <span class="stat-icon" style="width: 38px; height: 38px; font-size: 1.05rem;"><i class="bi bi-emoji-smile"></i></span>
+                <div>
+                    <div class="fw-bold small text-dark">Pediatrics</div>
+                    <div class="text-muted" style="font-size: 0.72rem;">Child Health</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+            <div class="hms-dept-chip">
+                <span class="stat-icon" style="width: 38px; height: 38px; font-size: 1.05rem;"><i class="bi bi-bandaid"></i></span>
+                <div>
+                    <div class="fw-bold small text-dark">Orthopedics</div>
+                    <div class="text-muted" style="font-size: 0.72rem;">Bone &amp; Joint</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+            <div class="hms-dept-chip">
+                <span class="stat-icon" style="width: 38px; height: 38px; font-size: 1.05rem;"><i class="bi bi-activity"></i></span>
+                <div>
+                    <div class="fw-bold small text-dark">Neurology</div>
+                    <div class="text-muted" style="font-size: 0.72rem;">Neuro Care</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Bottom Call-to-Action Banner -->
+<section class="hms-section">
+    <div class="hms-cta-banner d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+        <div>
+            <h4 class="fw-bold text-dark mb-1">Ready to access your CarePlus dashboard?</h4>
+            <p class="text-muted small mb-0">
+                Sign in with your role credentials or register a new patient profile in under a minute.
+            </p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ url_for('login') }}" class="btn btn-hms-primary btn-pill px-4 py-2">
+                Sign In Now <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+            <a href="{{ url_for('register') }}" class="btn btn-hms-outline btn-pill px-4 py-2">
+                Register Patient
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Minimal Footer -->
+<footer class="hms-footer d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
+    <div>
+        <strong class="text-primary">MedTrack CarePlus</strong> &bull; Hospital Management &amp; Health Report Tracking System
+    </div>
+    <div class="d-flex gap-3">
+        <a href="#about" class="text-decoration-none">About</a>
+        <a href="#how-it-works" class="text-decoration-none">Workflow</a>
+        <a href="#departments" class="text-decoration-none">Departments</a>
+        <a href="{{ url_for('login') }}" class="text-decoration-none">Portal Login</a>
+    </div>
+</footer>
 {% endblock %}
