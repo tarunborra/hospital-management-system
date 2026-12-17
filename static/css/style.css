@@ -173,19 +173,38 @@ a:hover {
     font-weight: 600;
     cursor: pointer;
     box-shadow: var(--hms-shadow-sm);
-    transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    transition:
+        background-color 0.22s ease,
+        border-color 0.22s ease,
+        transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.22s ease;
+    will-change: transform;
 }
 
 .hms-theme-toggle:hover,
-.hms-theme-toggle:focus {
+.hms-theme-toggle:focus-visible {
     background: var(--hms-light-blue);
     border-color: var(--hms-sky);
     color: var(--hms-dark-blue);
+    box-shadow: 0 6px 14px rgba(24, 112, 195, 0.16);
+}
+
+.hms-theme-toggle:active {
+    transform: scale(0.94);
 }
 
 .hms-theme-toggle i {
     color: var(--hms-dark-blue);
     font-size: 0.92rem;
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hms-theme-toggle:hover i {
+    transform: rotate(-16deg) scale(1.12);
+}
+
+.hms-theme-toggle:active i {
+    transform: rotate(24deg) scale(0.9);
 }
 
 .hms-nav-toggle {
@@ -199,12 +218,20 @@ a:hover {
     align-items: center;
     justify-content: center;
     padding: 0;
+    transition:
+        background-color 0.2s ease,
+        transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.2s ease;
 }
 
 .hms-nav-toggle:hover,
-.hms-nav-toggle:focus {
+.hms-nav-toggle:focus-visible {
     background: var(--hms-light-blue);
     color: var(--hms-dark-blue);
+}
+
+.hms-nav-toggle:active {
+    transform: scale(0.92);
 }
 
 .hms-user-chip {
@@ -594,12 +621,37 @@ a:hover {
 }
 
 /* ============================================================================
-   Buttons & Pills
+   Buttons & Pills (Fluid Micro-Animations for Desktop & Mobile)
    ============================================================================ */
 .btn {
     border-radius: 10px;
     font-weight: 600;
-    transition: all 0.18s ease;
+    position: relative;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+        transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.btn i {
+    display: inline-block;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn:active {
+    transform: scale(0.96) translateY(0) !important;
+    transition-duration: 0.1s;
+}
+
+.btn:focus-visible,
+.hms-theme-toggle:focus-visible,
+.hms-nav-toggle:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 0.22rem rgba(24, 112, 195, 0.28);
 }
 
 .btn-pill {
@@ -613,13 +665,26 @@ a:hover {
     box-shadow: 0 4px 12px rgba(15, 68, 126, 0.18);
 }
 
+.btn-hms-primary::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.22) 50%, transparent 75%);
+    transform: translateX(-120%);
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+}
+
 .btn-hms-primary:hover,
-.btn-hms-primary:focus {
+.btn-hms-primary:focus-visible {
     background: linear-gradient(135deg, #072242 0%, #0a2e57 100%);
     border-color: #0a2e57;
     color: #ffffff;
-    transform: translateY(-1px);
-    box-shadow: 0 6px 16px rgba(15, 68, 126, 0.25);
+    box-shadow: 0 8px 20px rgba(15, 68, 126, 0.28);
+}
+
+.btn-hms-primary:hover::after {
+    transform: translateX(120%);
 }
 
 [data-bs-theme="dark"] .btn-hms-primary {
@@ -630,10 +695,11 @@ a:hover {
 }
 
 [data-bs-theme="dark"] .btn-hms-primary:hover,
-[data-bs-theme="dark"] .btn-hms-primary:focus {
+[data-bs-theme="dark"] .btn-hms-primary:focus-visible {
     background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
     border-color: #60a5fa;
     color: #ffffff;
+    box-shadow: 0 8px 22px rgba(59, 130, 246, 0.42);
 }
 
 .btn-hms-outline {
@@ -643,10 +709,62 @@ a:hover {
 }
 
 .btn-hms-outline:hover,
-.btn-hms-outline:focus {
+.btn-hms-outline:focus-visible {
     background-color: var(--hms-light-blue);
     border-color: var(--hms-blue);
     color: var(--hms-heading);
+    box-shadow: 0 6px 14px rgba(24, 112, 195, 0.12);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .btn:hover {
+        transform: translateY(-2px);
+    }
+
+    .hms-theme-toggle:hover {
+        transform: translateY(-1px);
+    }
+
+    .btn:hover .bi-arrow-right {
+        transform: translateX(3px);
+    }
+
+    .btn:hover .bi-download {
+        transform: translateY(2px);
+    }
+
+    .btn:hover .bi-plus-circle,
+    .btn:hover .bi-person-plus {
+        transform: scale(1.12);
+    }
+}
+
+.hms-sidebar .nav-link:active {
+    transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn,
+    .btn i,
+    .btn-hms-primary::after,
+    .hms-theme-toggle,
+    .hms-theme-toggle i,
+    .hms-nav-toggle,
+    .hms-sidebar .nav-link,
+    .hms-mobile-nav-item,
+    .hms-mobile-nav-item i,
+    .stat-card {
+        transition: none !important;
+        animation: none !important;
+    }
+
+    .btn:hover,
+    .btn:active,
+    .hms-theme-toggle:hover,
+    .hms-theme-toggle:active,
+    .stat-card:hover {
+        transform: none !important;
+    }
 }
 
 /* ============================================================================
@@ -868,11 +986,22 @@ a:hover {
         padding: 0.35rem 0.2rem;
         border: 0;
         background: transparent;
+        -webkit-tap-highlight-color: transparent;
+        transition: color 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .hms-mobile-nav-item i {
         font-size: 1.18rem;
         line-height: 1;
+        transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .hms-mobile-nav-item:active {
+        transform: scale(0.92);
+    }
+
+    .hms-mobile-nav-item:active i {
+        transform: scale(1.1);
     }
 
     .hms-mobile-nav-item.active,
