@@ -383,6 +383,38 @@ def index():
     return render_template("index.html", stats=stats)
 
 
+def _authenticate_and_sign_in(identifier, password, selected_role, patient_only=False):
+    """Validate credentials and role, populate session on success, or return an error message."""
+    if not identifier or not password:
+        return False, "Please enter both username/email and password."
+
+    user = fetch_one(
+        "SELECT * FROM users WHERE username = ? OR email = ?",
+        (identifier, identifier),
+    )
+
+    if not user or not check_password_hash(user["password"], password):
+        return False, "Invalid username/email or password."
+
+    if patient_only and user["role"] != "patient":
+        return False, "Only patient accounts can sign in here to make an appointment."
+
+    if selected_role and user["role"] != selected_role:
+        return (
+            False,
+            f"Role mismatch: this account is registered as '{user['role'].title()}', "
+            f"not '{selected_role.title()}'.",
+        )
+
+    session.clear()
+    session["user_id"] = user["id"]
+    session["username"] = user["username"]
+    session["email"] = user["email"]
+    session["role"] = user["role"]
+    session["full_name"] = get_display_name(user)
+    return True, user["role"]
+
+
 @app.route("/login", methods=["GET", "POST"])
 def login():
     """Authenticate user with role-based verification."""
@@ -394,38 +426,44 @@ def login():
         password = request.form.get("password", "")
         selected_role = request.form.get("role", "").strip()
 
-        if not identifier or not password:
-            flash("Please enter both username/email and password.", "danger")
-            return render_template("login.html")
+        if selected_role not in ("admin", "doctor", "patient", "laboratory"):
+            flash("Please select a valid user role.", "danger")
+            return render_template("login.html", patient_only=False)
 
-        user = fetch_one(
-            "SELECT * FROM users WHERE username = ? OR email = ?",
-            (identifier, identifier),
-        )
-
-        if not user or not check_password_hash(user["password"], password):
-            flash("Invalid username/email or password.", "danger")
-            return render_template("login.html")
-
-        if selected_role and user["role"] != selected_role:
-            flash(
-                f"Role mismatch: this account is registered as '{user['role'].title()}', "
-                f"not '{selected_role.title()}'.",
-                "danger",
-            )
-            return render_template("login.html")
-
-        session.clear()
-        session["user_id"] = user["id"]
-        session["username"] = user["username"]
-        session["email"] = user["email"]
-        session["role"] = user["role"]
-        session["full_name"] = get_display_name(user)
+        ok, result = _authenticate_and_sign_in(identifier, password, selected_role)
+        if not ok:
+            flash(result, "danger")
+            return render_template("login.html", patient_only=False)
 
         flash(f"Welcome back, {session['full_name']}!", "success")
-        return redirect_by_role(user["role"])
+        return redirect_by_role(result)
 
-    return render_template("login.html")
+    return render_template("login.html", patient_only=False)
+
+
+@app.route("/patient/login", methods=["GET", "POST"])
+def patient_login():
+    """Patient-only sign-in entry point used by 'Make an Appointment'."""
+    if "user_id" in session:
+        if session.get("role") == "patient":
+            return redirect(url_for("patient_book_appointment"))
+        return redirect_by_role(session.get("role"))
+
+    if request.method == "POST":
+        identifier = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+
+        ok, result = _authenticate_and_sign_in(
+            identifier, password, "patient", patient_only=True
+        )
+        if not ok:
+            flash(result, "danger")
+            return render_template("login.html", patient_only=True)
+
+        flash(f"Welcome back, {session['full_name']}!", "success")
+        return redirect(url_for("patient_book_appointment"))
+
+    return render_template("login.html", patient_only=True)
 
 
 @app.route("/register", methods=["GET", "POST"])

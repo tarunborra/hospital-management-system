@@ -150,12 +150,23 @@ document.addEventListener("DOMContentLoaded", function () {
     const demoButtons = document.querySelectorAll(".demo-fill-btn");
     demoButtons.forEach(function (btn) {
         btn.addEventListener("click", function () {
+            if (btn.getAttribute("data-target") === "admin") {
+                const adminUser = document.getElementById("adminUsername");
+                const adminPass = document.getElementById("adminPassword");
+                if (adminUser && adminPass) {
+                    adminUser.value = btn.getAttribute("data-username");
+                    adminPass.value = btn.getAttribute("data-password");
+                }
+                return;
+            }
             const usernameInput = document.getElementById("loginUsername");
             const passwordInput = document.getElementById("loginPassword");
             const roleSelect = document.getElementById("loginRole");
-            if (usernameInput && passwordInput && roleSelect) {
+            if (usernameInput && passwordInput) {
                 usernameInput.value = btn.getAttribute("data-username");
                 passwordInput.value = btn.getAttribute("data-password");
+            }
+            if (roleSelect) {
                 roleSelect.value = btn.getAttribute("data-role");
             }
         });

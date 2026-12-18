@@ -1,13 +1,60 @@
 {% extends "base.html" %}
-{% block title %}Sign In - MedTrack CarePlus{% endblock %}
+{% block title %}{% if patient_only %}Patient Sign In{% else %}Sign In{% endif %} - MedTrack CarePlus{% endblock %}
 
 {% block public_content %}
 <div class="auth-card">
+    {% if patient_only %}
+    <!-- Patient-Only Login (Make an Appointment Flow) -->
     <div class="hms-card p-4 p-md-5">
         <div class="text-center mb-4">
-            <div class="stat-icon mx-auto mb-3"><i class="bi bi-shield-lock"></i></div>
+            <div class="stat-icon mx-auto mb-3"><i class="bi bi-person-heart"></i></div>
+            <h3 class="fw-bold text-primary mb-1">Patient Sign In</h3>
+            <p class="text-muted small mb-0">Sign in to your patient account to book an appointment</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('patient_login') }}">
+            <input type="hidden" name="role" value="patient">
+
+            <div class="mb-3">
+                <label for="loginUsername" class="form-label fw-semibold">Username or Email</label>
+                <input type="text" class="form-control" id="loginUsername" name="username"
+                       placeholder="Enter patient username or email" required>
+            </div>
+
+            <div class="mb-4">
+                <label for="loginPassword" class="form-label fw-semibold">Password</label>
+                <input type="password" class="form-control" id="loginPassword" name="password"
+                       placeholder="Enter password" required>
+            </div>
+
+            <button type="submit" class="btn btn-hms-primary btn-pill w-100 py-2">
+                <i class="bi bi-calendar-check me-1"></i> Sign In &amp; Book Appointment
+            </button>
+        </form>
+
+        <div class="text-center mt-3">
+            <span class="text-muted small">New patient?</span>
+            <a href="{{ url_for('register') }}" class="small fw-semibold text-decoration-none">Create Patient Account</a>
+        </div>
+
+        <hr class="my-4">
+        <div class="rounded-3 p-3" style="background: var(--hms-bg); border: 1px solid var(--hms-border);">
+            <div class="small fw-bold text-primary mb-2">
+                <i class="bi bi-key me-1"></i> Quick-Fill Sample Patient
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-sm btn-hms-outline btn-pill demo-fill-btn"
+                        data-role="patient" data-username="patient_ananya" data-password="patient123">Patient</button>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <!-- User Login (Patient, Doctor, Laboratory Staff) -->
+    <div class="hms-card p-4 p-md-5">
+        <div class="text-center mb-4">
+            <div class="stat-icon mx-auto mb-3"><i class="bi bi-person-badge"></i></div>
             <h3 class="fw-bold text-primary mb-1">Portal Sign In</h3>
-            <p class="text-muted small mb-0">Access your CarePlus dashboard with your role credentials</p>
+            <p class="text-muted small mb-0">Sign in as Patient, Doctor, or Laboratory Staff</p>
         </div>
 
         <form method="POST" action="{{ url_for('login') }}">
@@ -15,9 +62,8 @@
                 <label for="loginRole" class="form-label fw-semibold">User Role</label>
                 <select class="form-select" id="loginRole" name="role" required>
                     <option value="">-- Select Role --</option>
-                    <option value="admin">Administrator</option>
-                    <option value="doctor">Doctor</option>
                     <option value="patient">Patient</option>
+                    <option value="doctor">Doctor</option>
                     <option value="laboratory">Laboratory Staff</option>
                 </select>
             </div>
@@ -47,19 +93,57 @@
         <hr class="my-4">
         <div class="rounded-3 p-3" style="background: var(--hms-bg); border: 1px solid var(--hms-border);">
             <div class="small fw-bold text-primary mb-2">
-                <i class="bi bi-key me-1"></i> Quick-Fill Sample Accounts
+                <i class="bi bi-key me-1"></i> Quick-Fill Sample User Accounts
             </div>
             <div class="d-flex flex-wrap gap-2">
                 <button type="button" class="btn btn-sm btn-hms-outline btn-pill demo-fill-btn"
-                        data-role="admin" data-username="admin" data-password="admin123">Admin</button>
+                        data-role="patient" data-username="patient_ananya" data-password="patient123">Patient</button>
                 <button type="button" class="btn btn-sm btn-hms-outline btn-pill demo-fill-btn"
                         data-role="doctor" data-username="dr_sharma" data-password="doctor123">Doctor</button>
-                <button type="button" class="btn btn-sm btn-hms-outline btn-pill demo-fill-btn"
-                        data-role="patient" data-username="patient_ananya" data-password="patient123">Patient</button>
                 <button type="button" class="btn btn-sm btn-hms-outline btn-pill demo-fill-btn"
                         data-role="laboratory" data-username="lab_kumar" data-password="lab123">Lab Staff</button>
             </div>
         </div>
     </div>
+
+    <!-- Separate Administrator Login Below User Login -->
+    <div class="hms-card p-4 mt-4">
+        <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="stat-icon" style="width: 42px; height: 42px; font-size: 1.15rem;">
+                <i class="bi bi-shield-lock"></i>
+            </div>
+            <div>
+                <h5 class="fw-bold text-primary mb-0">Administrator Login</h5>
+                <p class="text-muted small mb-0">Separate sign-in for system administrators</p>
+            </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('login') }}">
+            <input type="hidden" name="role" value="admin">
+
+            <div class="mb-3">
+                <label for="adminUsername" class="form-label fw-semibold">Admin Username or Email</label>
+                <input type="text" class="form-control" id="adminUsername" name="username"
+                       placeholder="Enter admin username or email" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="adminPassword" class="form-label fw-semibold">Password</label>
+                <input type="password" class="form-control" id="adminPassword" name="password"
+                       placeholder="Enter admin password" required>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <button type="submit" class="btn btn-hms-outline btn-pill px-4 py-2 flex-grow-1">
+                    <i class="bi bi-shield-check me-1"></i> Sign In as Administrator
+                </button>
+                <button type="button" class="btn btn-sm btn-hms-outline btn-pill demo-fill-btn"
+                        data-target="admin" data-role="admin" data-username="admin" data-password="admin123">
+                    <i class="bi bi-key me-1"></i> Sample Admin
+                </button>
+            </div>
+        </form>
+    </div>
+    {% endif %}
 </div>
 {% endblock %}
