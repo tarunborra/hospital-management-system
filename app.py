@@ -1,8 +1,11 @@
 import os
 import re
+import secrets
+import smtplib
 import sqlite3
 import uuid
 from datetime import date, datetime, timedelta
+from email.message import EmailMessage
 from functools import wraps
 
 from flask import (
@@ -168,6 +171,19 @@ def init_db():
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE ON UPDATE CASCADE,
                 FOREIGN KEY (doctor_id) REFERENCES doctors(id) ON DELETE CASCADE ON UPDATE CASCADE
+            );
+
+            CREATE TABLE IF NOT EXISTS password_reset_otps (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                email TEXT NOT NULL,
+                phone TEXT NOT NULL,
+                otp_hash TEXT NOT NULL,
+                attempts INTEGER NOT NULL DEFAULT 0,
+                is_used INTEGER NOT NULL DEFAULT 0,
+                expires_at TEXT NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE ON UPDATE CASCADE
             );
             """
         )
@@ -464,6 +480,278 @@ def patient_login():
         return redirect(url_for("patient_book_appointment"))
 
     return render_template("login.html", patient_only=True)
+
+
+def _normalize_phone(phone):
+    """Strip formatting characters from a phone number for comparison."""
+    return re.sub(r"[\s\-()]+", "", phone or "").strip()
+
+
+def _mask_email(email):
+    """Mask an email address for safe display on OTP verification screens."""
+    if "@" not in (email or ""):
+        return "***"
+    local, domain = email.split("@", 1)
+    prefix = local[:2] if len(local) >= 2 else local[:1]
+    return f"{prefix}***@{domain}"
+
+
+def _mask_phone(phone):
+    """Mask all but the last 4 digits of a phone number."""
+    cleaned = _normalize_phone(phone)
+    if len(cleaned) <= 4:
+        return "*" * len(cleaned)
+    return "*" * (len(cleaned) - 4) + cleaned[-4:]
+
+
+def _send_otp_email_if_configured(to_email, full_name, otp):
+    """Send OTP email via SMTP when configured; returns True only if delivered."""
+    smtp_host = os.environ.get("SMTP_HOST", "").strip()
+    smtp_user = os.environ.get("SMTP_USER", "").strip()
+    smtp_pass = os.environ.get("SMTP_PASS", "").strip()
+    smtp_port = int(os.environ.get("SMTP_PORT", "587"))
+    if not all([smtp_host, smtp_user, smtp_pass]):
+        return False
+
+    msg = EmailMessage()
+    msg["Subject"] = "MedTrack CarePlus - Patient Password Reset OTP"
+    msg["From"] = os.environ.get("SMTP_FROM", smtp_user)
+    msg["To"] = to_email
+    msg.set_content(
+        f"Hello {full_name},\n\n"
+        f"Your 6-digit OTP to reset your MedTrack CarePlus patient password is: {otp}\n"
+        "This code is valid for 10 minutes.\n\n"
+        "If you did not request this, please ignore this email."
+    )
+    try:
+        with smtplib.SMTP(smtp_host, smtp_port, timeout=10) as server:
+            server.starttls()
+            server.login(smtp_user, smtp_pass)
+            server.send_message(msg)
+        return True
+    except Exception as exc:
+        app.logger.warning("SMTP OTP delivery failed: %s", exc)
+        return False
+
+
+def _issue_patient_otp(patient):
+    """Invalidate old OTPs, store a new hashed 6-digit OTP, and trigger delivery."""
+    execute_query(
+        "UPDATE password_reset_otps SET is_used = 1 WHERE user_id = ? AND is_used = 0",
+        (patient["user_id"],),
+    )
+    otp = f"{secrets.randbelow(900000) + 100000}"
+    otp_hash = generate_password_hash(otp, method="pbkdf2:sha256")
+    expires_at = (datetime.utcnow() + timedelta(minutes=10)).isoformat()
+
+    otp_id = execute_query(
+        """
+        INSERT INTO password_reset_otps (user_id, email, phone, otp_hash, expires_at)
+        VALUES (?, ?, ?, ?, ?)
+        """,
+        (patient["user_id"], patient["email"], patient["phone"], otp_hash, expires_at),
+    )
+    email_sent = _send_otp_email_if_configured(
+        patient["email"], patient["full_name"], otp
+    )
+    app.logger.info(
+        "Patient OTP issued for user_id=%s (%s / %s): %s",
+        patient["user_id"],
+        _mask_email(patient["email"]),
+        _mask_phone(patient["phone"]),
+        otp,
+    )
+    return otp_id, otp, email_sent
+
+
+def _clear_password_reset_session():
+    """Remove temporary OTP password reset keys from the user session."""
+    for key in (
+        "reset_user_id",
+        "reset_otp_id",
+        "reset_masked_email",
+        "reset_masked_phone",
+        "reset_demo_otp",
+    ):
+        session.pop(key, None)
+
+
+@app.route("/patient/forgot-password", methods=["GET", "POST"])
+def patient_forgot_password():
+    """Patient-only forgot password flow verified by registered email and phone."""
+    if "user_id" in session:
+        return redirect_by_role(session.get("role"))
+
+    if request.method == "POST":
+        email = request.form.get("email", "").strip().lower()
+        phone = request.form.get("phone", "").strip()
+
+        if not email or not phone:
+            flash("Please enter both your registered email address and phone number.", "danger")
+            return render_template("patient_forgot_password.html", step="request")
+
+        if not is_valid_email(email):
+            flash("Please enter a valid email address.", "danger")
+            return render_template("patient_forgot_password.html", step="request")
+
+        patient = fetch_one(
+            """
+            SELECT u.id AS user_id, u.email, u.role, p.full_name, p.phone
+            FROM users u
+            JOIN patients p ON p.user_id = u.id
+            WHERE LOWER(u.email) = LOWER(?) AND u.role = 'patient'
+            """,
+            (email,),
+        )
+
+        if not patient or _normalize_phone(patient["phone"]) != _normalize_phone(phone):
+            flash(
+                "No patient account matched that email and phone number. "
+                "OTP password reset is available for patients only.",
+                "danger",
+            )
+            return render_template("patient_forgot_password.html", step="request")
+
+        otp_id, otp, email_sent = _issue_patient_otp(patient)
+        session["reset_user_id"] = patient["user_id"]
+        session["reset_otp_id"] = otp_id
+        session["reset_masked_email"] = _mask_email(patient["email"])
+        session["reset_masked_phone"] = _mask_phone(patient["phone"])
+        session["reset_demo_otp"] = None if email_sent else otp
+
+        flash(
+            f"A 6-digit OTP has been sent to {session['reset_masked_email']} "
+            f"and {session['reset_masked_phone']}.",
+            "success",
+        )
+        return redirect(url_for("patient_reset_password"))
+
+    return render_template("patient_forgot_password.html", step="request")
+
+
+@app.route("/patient/reset-password", methods=["GET", "POST"])
+def patient_reset_password():
+    """Verify the 6-digit OTP and reset the patient's password."""
+    if "user_id" in session:
+        return redirect_by_role(session.get("role"))
+
+    reset_user_id = session.get("reset_user_id")
+    reset_otp_id = session.get("reset_otp_id")
+    if not reset_user_id or not reset_otp_id:
+        flash("Please enter your registered email and phone number to request an OTP.", "warning")
+        return redirect(url_for("patient_forgot_password"))
+
+    context = {
+        "step": "verify",
+        "masked_email": session.get("reset_masked_email", ""),
+        "masked_phone": session.get("reset_masked_phone", ""),
+        "demo_otp": session.get("reset_demo_otp"),
+    }
+
+    if request.method == "POST":
+        otp = request.form.get("otp", "").strip()
+        new_password = request.form.get("new_password", "")
+        confirm_password = request.form.get("confirm_password", "")
+
+        otp_row = fetch_one(
+            "SELECT * FROM password_reset_otps WHERE id = ? AND user_id = ?",
+            (reset_otp_id, reset_user_id),
+        )
+
+        if not otp_row or otp_row["is_used"]:
+            _clear_password_reset_session()
+            flash("This OTP is no longer valid. Please request a new OTP.", "danger")
+            return redirect(url_for("patient_forgot_password"))
+
+        if datetime.utcnow() > datetime.fromisoformat(otp_row["expires_at"]):
+            execute_query("UPDATE password_reset_otps SET is_used = 1 WHERE id = ?", (reset_otp_id,))
+            _clear_password_reset_session()
+            flash("Your OTP has expired. Please request a new OTP.", "danger")
+            return redirect(url_for("patient_forgot_password"))
+
+        if otp_row["attempts"] >= 5:
+            execute_query("UPDATE password_reset_otps SET is_used = 1 WHERE id = ?", (reset_otp_id,))
+            _clear_password_reset_session()
+            flash("Too many incorrect OTP attempts. Please request a new OTP.", "danger")
+            return redirect(url_for("patient_forgot_password"))
+
+        if not re.fullmatch(r"\d{6}", otp) or not check_password_hash(otp_row["otp_hash"], otp):
+            next_attempts = otp_row["attempts"] + 1
+            if next_attempts >= 5:
+                execute_query(
+                    "UPDATE password_reset_otps SET attempts = ?, is_used = 1 WHERE id = ?",
+                    (next_attempts, reset_otp_id),
+                )
+                _clear_password_reset_session()
+                flash("Too many incorrect OTP attempts. Please request a new OTP.", "danger")
+                return redirect(url_for("patient_forgot_password"))
+            execute_query(
+                "UPDATE password_reset_otps SET attempts = ? WHERE id = ?",
+                (next_attempts, reset_otp_id),
+            )
+            flash(f"Invalid OTP. {5 - next_attempts} attempt(s) remaining.", "danger")
+            return render_template("patient_forgot_password.html", **context)
+
+        if len(new_password) < 6:
+            flash("New password must be at least 6 characters long.", "danger")
+            return render_template("patient_forgot_password.html", **context)
+
+        if new_password != confirm_password:
+            flash("New passwords do not match.", "danger")
+            return render_template("patient_forgot_password.html", **context)
+
+        patient_user = fetch_one(
+            "SELECT id FROM users WHERE id = ? AND role = 'patient'",
+            (reset_user_id,),
+        )
+        if not patient_user:
+            _clear_password_reset_session()
+            flash("Only patient accounts can reset passwords here.", "danger")
+            return redirect(url_for("patient_forgot_password"))
+
+        hashed_pw = generate_password_hash(new_password, method="pbkdf2:sha256")
+        execute_query("UPDATE users SET password = ? WHERE id = ?", (hashed_pw, reset_user_id))
+        execute_query("UPDATE password_reset_otps SET is_used = 1 WHERE id = ?", (reset_otp_id,))
+        _clear_password_reset_session()
+
+        flash("Password reset successful! You can now sign in with your new password.", "success")
+        return redirect(url_for("patient_login"))
+
+    return render_template("patient_forgot_password.html", **context)
+
+
+@app.route("/patient/resend-otp", methods=["POST"])
+def patient_resend_otp():
+    """Issue a fresh 6-digit OTP for the patient currently in the reset flow."""
+    if "user_id" in session:
+        return redirect_by_role(session.get("role"))
+
+    reset_user_id = session.get("reset_user_id")
+    if not reset_user_id:
+        return redirect(url_for("patient_forgot_password"))
+
+    patient = fetch_one(
+        """
+        SELECT u.id AS user_id, u.email, p.full_name, p.phone
+        FROM users u
+        JOIN patients p ON p.user_id = u.id
+        WHERE u.id = ? AND u.role = 'patient'
+        """,
+        (reset_user_id,),
+    )
+    if not patient:
+        _clear_password_reset_session()
+        return redirect(url_for("patient_forgot_password"))
+
+    otp_id, otp, email_sent = _issue_patient_otp(patient)
+    session["reset_otp_id"] = otp_id
+    session["reset_demo_otp"] = None if email_sent else otp
+    flash(
+        f"A new 6-digit OTP has been sent to {session.get('reset_masked_email')} "
+        f"and {session.get('reset_masked_phone')}.",
+        "info",
+    )
+    return redirect(url_for("patient_reset_password"))
 
 
 @app.route("/register", methods=["GET", "POST"])

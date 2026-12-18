@@ -171,4 +171,33 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         });
     });
+
+    // 6. Password Visibility Eye Toggle for All Password Inputs
+    document.querySelectorAll('input[type="password"]').forEach(function (input) {
+        if (input.closest(".hms-password-wrapper")) return;
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "hms-password-wrapper";
+        input.parentNode.insertBefore(wrapper, input);
+        wrapper.appendChild(input);
+
+        const toggleBtn = document.createElement("button");
+        toggleBtn.type = "button";
+        toggleBtn.className = "hms-password-toggle";
+        toggleBtn.setAttribute("aria-label", "Show password");
+        toggleBtn.setAttribute("aria-pressed", "false");
+        toggleBtn.setAttribute("title", "Show password");
+        toggleBtn.innerHTML = '<i class="bi bi-eye"></i>';
+
+        toggleBtn.addEventListener("click", function () {
+            const isHidden = input.type === "password";
+            input.type = isHidden ? "text" : "password";
+            toggleBtn.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
+            toggleBtn.setAttribute("title", isHidden ? "Hide password" : "Show password");
+            toggleBtn.setAttribute("aria-pressed", String(isHidden));
+            toggleBtn.innerHTML = isHidden ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+        });
+
+        wrapper.appendChild(toggleBtn);
+    });
 });

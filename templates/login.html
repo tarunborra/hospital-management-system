@@ -22,7 +22,10 @@
             </div>
 
             <div class="mb-4">
-                <label for="loginPassword" class="form-label fw-semibold">Password</label>
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label for="loginPassword" class="form-label fw-semibold mb-0">Password</label>
+                    <a href="{{ url_for('patient_forgot_password') }}" class="small fw-semibold text-decoration-none">Forgot Password?</a>
+                </div>
                 <input type="password" class="form-control" id="loginPassword" name="password"
                        placeholder="Enter password" required>
             </div>
@@ -67,7 +70,10 @@
             </div>
 
             <div class="mb-4">
-                <label for="loginPassword" class="form-label fw-semibold">Password</label>
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label for="loginPassword" class="form-label fw-semibold mb-0">Password</label>
+                    <a href="{{ url_for('patient_forgot_password') }}" class="small fw-semibold text-decoration-none">Patient Forgot Password?</a>
+                </div>
                 <input type="password" class="form-control" id="loginPassword" name="password"
                        placeholder="Enter password" required>
             </div>

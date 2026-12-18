@@ -1065,3 +1065,38 @@ a:hover {
     margin-top: 1.5rem;
 }
 
+/* Password Visibility Toggle (Eye Icon) */
+.hms-password-wrapper {
+    position: relative;
+}
+
+.hms-password-wrapper .form-control {
+    padding-right: 2.75rem;
+}
+
+.hms-password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 0.45rem;
+    transform: translateY(-50%);
+    border: 0;
+    background: transparent;
+    color: var(--hms-muted);
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: color 0.18s ease, background-color 0.18s ease;
+}
+
+.hms-password-toggle:hover,
+.hms-password-toggle:focus-visible {
+    color: var(--hms-blue);
+    background: var(--hms-light-blue);
+    outline: none;
+}
+
