@@ -1056,103 +1056,12 @@ a:hover {
     }
 }
 
-/* ============================================================================
-   Landing Informational Sections (About, Workflow, Departments, Footer)
-   ============================================================================ */
-.hms-section {
-    margin-top: 2.5rem;
-}
-
-.hms-section-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    font-size: 0.75rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--hms-dark-blue);
-    background: var(--hms-light-blue);
-    border: 1px solid var(--hms-sky);
-    border-radius: 999px;
-    padding: 0.3rem 0.8rem;
-    margin-bottom: 0.65rem;
-}
-
-.hms-section-title {
-    font-size: clamp(1.3rem, 2.2vw, 1.75rem);
-    font-weight: 800;
-    letter-spacing: -0.025em;
-    color: var(--hms-heading);
-    margin-bottom: 0.4rem;
-}
-
-.hms-section-sub {
-    color: var(--hms-muted);
-    font-size: 0.95rem;
-    max-width: 620px;
-}
-
-.hms-step-badge {
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    background: linear-gradient(135deg, #0a2e57 0%, #1870c3 100%);
-    color: #ffffff;
-    font-size: 0.85rem;
-    font-weight: 800;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-
-[data-bs-theme="dark"] .hms-step-badge {
-    background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 100%);
-}
-
-.hms-dept-chip {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    background: var(--hms-surface);
-    border: 1px solid var(--hms-border);
-    border-radius: 14px;
-    padding: 0.9rem 1rem;
-    box-shadow: var(--hms-shadow-sm);
-    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
-    height: 100%;
-}
-
-.hms-dept-chip:hover {
-    transform: translateY(-2px);
-    border-color: var(--hms-sky);
-    box-shadow: var(--hms-shadow);
-}
-
-.hms-cta-banner {
-    background: var(--hms-hero-bg);
-    border: 1px solid var(--hms-border);
-    border-radius: 20px;
-    padding: 1.75rem 2rem;
-    box-shadow: var(--hms-shadow);
-}
-
+/* Minimal Landing Footer */
 .hms-footer {
     border-top: 1px solid var(--hms-border);
     color: var(--hms-muted);
     font-size: 0.84rem;
-    padding: 1.5rem 0 0.75rem;
-    margin-top: 2.5rem;
-}
-
-@media (max-width: 575.98px) {
-    .hms-section {
-        margin-top: 1.85rem;
-    }
-
-    .hms-cta-banner {
-        padding: 1.35rem 1.2rem;
-    }
+    padding: 1.25rem 0 0.5rem;
+    margin-top: 1.5rem;
 }
 
