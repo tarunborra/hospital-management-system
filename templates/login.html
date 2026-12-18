@@ -38,15 +38,7 @@
         </div>
 
         <hr class="my-4">
-        <div class="rounded-3 p-3" style="background: var(--hms-bg); border: 1px solid var(--hms-border);">
-            <div class="small fw-bold text-primary mb-2">
-                <i class="bi bi-key me-1"></i> Quick-Fill Sample Patient
-            </div>
-            <div class="d-flex flex-wrap gap-2">
-                <button type="button" class="btn btn-sm btn-hms-outline btn-pill demo-fill-btn"
-                        data-role="patient" data-username="patient_ananya" data-password="patient123">Patient</button>
-            </div>
-        </div>
+        
     </div>
     {% else %}
     <!-- User Login (Patient, Doctor, Laboratory Staff) -->
@@ -60,8 +52,8 @@
         <form method="POST" action="{{ url_for('login') }}">
             <div class="mb-3">
                 <label for="loginRole" class="form-label fw-semibold">User Role</label>
-                <select class="form-select" id="loginRole" name="role" required>
-                    <option value="" placeholder="Select User Role"></option>
+                <select class="form-select" id="loginRole" name="role" placeholder="Select user role" required>
+                    <option value="">-- Select Role --</option>
                     <option value="patient">Patient</option>
                     <option value="doctor">Doctor</option>
                     <option value="laboratory">Laboratory Staff</option>
@@ -91,19 +83,7 @@
         </div>
 
         <hr class="my-4">
-        <div class="rounded-3 p-3" style="background: var(--hms-bg); border: 1px solid var(--hms-border);">
-            <div class="small fw-bold text-primary mb-2">
-                <i class="bi bi-key me-1"></i> Quick-Fill Sample User Accounts
-            </div>
-            <div class="d-flex flex-wrap gap-2">
-                <button type="button" class="btn btn-sm btn-hms-outline btn-pill demo-fill-btn"
-                        data-role="patient" data-username="patient_ananya" data-password="patient123">Patient</button>
-                <button type="button" class="btn btn-sm btn-hms-outline btn-pill demo-fill-btn"
-                        data-role="doctor" data-username="dr_sharma" data-password="doctor123">Doctor</button>
-                <button type="button" class="btn btn-sm btn-hms-outline btn-pill demo-fill-btn"
-                        data-role="laboratory" data-username="lab_kumar" data-password="lab123">Lab Staff</button>
-            </div>
-        </div>
+        
     </div>
 
     <!-- Separate Administrator Login Below User Login -->
@@ -136,10 +116,6 @@
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
                 <button type="submit" class="btn btn-hms-outline btn-pill px-4 py-2 flex-grow-1">
                     <i class="bi bi-shield-check me-1"></i> Sign In as Administrator
-                </button>
-                <button type="button" class="btn btn-sm btn-hms-outline btn-pill demo-fill-btn"
-                        data-target="admin" data-role="admin" data-username="admin" data-password="admin123">
-                    <i class="bi bi-key me-1"></i> Sample Admin
                 </button>
             </div>
         </form>
