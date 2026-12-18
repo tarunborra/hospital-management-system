@@ -534,7 +534,7 @@ def _send_otp_email_if_configured(to_email, full_name, otp):
         return False
 
 
-def _issue_patient_otp(patient):
+def _issue_patient_otp(patient, channel="email"):
     """Invalidate old OTPs, store a new hashed 6-digit OTP, and trigger delivery."""
     execute_query(
         "UPDATE password_reset_otps SET is_used = 1 WHERE user_id = ? AND is_used = 0",
@@ -551,14 +551,19 @@ def _issue_patient_otp(patient):
         """,
         (patient["user_id"], patient["email"], patient["phone"], otp_hash, expires_at),
     )
-    email_sent = _send_otp_email_if_configured(
-        patient["email"], patient["full_name"], otp
+    email_sent = (
+        _send_otp_email_if_configured(patient["email"], patient["full_name"], otp)
+        if channel == "email"
+        else False
+    )
+    target_masked = (
+        _mask_email(patient["email"]) if channel == "email" else _mask_phone(patient["phone"])
     )
     app.logger.info(
-        "Patient OTP issued for user_id=%s (%s / %s): %s",
+        "Patient OTP issued for user_id=%s via %s (%s): %s",
         patient["user_id"],
-        _mask_email(patient["email"]),
-        _mask_phone(patient["phone"]),
+        channel,
+        target_masked,
         otp,
     )
     return otp_id, otp, email_sent
@@ -569,31 +574,18 @@ def _clear_password_reset_session():
     for key in (
         "reset_user_id",
         "reset_otp_id",
-        "reset_masked_email",
-        "reset_masked_phone",
+        "reset_channel",
+        "reset_target",
         "reset_demo_otp",
     ):
         session.pop(key, None)
 
 
-@app.route("/patient/forgot-password", methods=["GET", "POST"])
-def patient_forgot_password():
-    """Patient-only forgot password flow verified by registered email and phone."""
-    if "user_id" in session:
-        return redirect_by_role(session.get("role"))
-
-    if request.method == "POST":
-        email = request.form.get("email", "").strip().lower()
-        phone = request.form.get("phone", "").strip()
-
-        if not email or not phone:
-            flash("Please enter both your registered email address and phone number.", "danger")
-            return render_template("patient_forgot_password.html", step="request")
-
-        if not is_valid_email(email):
-            flash("Please enter a valid email address.", "danger")
-            return render_template("patient_forgot_password.html", step="request")
-
+def _find_patient_by_identifier(identifier):
+    """Look up a patient account using either an email address or a phone number."""
+    if "@" in identifier:
+        if not is_valid_email(identifier):
+            return None, None, "Please enter a valid email address or phone number."
         patient = fetch_one(
             """
             SELECT u.id AS user_id, u.email, u.role, p.full_name, p.phone
@@ -601,29 +593,64 @@ def patient_forgot_password():
             JOIN patients p ON p.user_id = u.id
             WHERE LOWER(u.email) = LOWER(?) AND u.role = 'patient'
             """,
-            (email,),
+            (identifier,),
         )
+        return patient, "email", None
 
-        if not patient or _normalize_phone(patient["phone"]) != _normalize_phone(phone):
+    normalized = _normalize_phone(identifier)
+    if len(re.sub(r"\D", "", normalized)) < 6:
+        return None, None, "Please enter a valid email address or phone number."
+
+    patients = fetch_all(
+        """
+        SELECT u.id AS user_id, u.email, u.role, p.full_name, p.phone
+        FROM users u
+        JOIN patients p ON p.user_id = u.id
+        WHERE u.role = 'patient'
+        """
+    )
+    for patient in patients:
+        if _normalize_phone(patient["phone"]) == normalized:
+            return patient, "phone", None
+    return None, "phone", None
+
+
+@app.route("/patient/forgot-password", methods=["GET", "POST"])
+def patient_forgot_password():
+    """Patient-only forgot password flow verified by registered email or phone."""
+    if "user_id" in session:
+        return redirect_by_role(session.get("role"))
+
+    if request.method == "POST":
+        identifier = request.form.get("identifier", "").strip()
+        if not identifier:
+            flash("Please enter your registered phone number or email address.", "danger")
+            return render_template("patient_forgot_password.html", step="request")
+
+        patient, channel, validation_err = _find_patient_by_identifier(identifier)
+        if validation_err:
+            flash(validation_err, "danger")
+            return render_template("patient_forgot_password.html", step="request")
+
+        if not patient:
             flash(
-                "No patient account matched that email and phone number. "
+                "No patient account matched that phone number or email. "
                 "OTP password reset is available for patients only.",
                 "danger",
             )
             return render_template("patient_forgot_password.html", step="request")
 
-        otp_id, otp, email_sent = _issue_patient_otp(patient)
+        otp_id, otp, email_sent = _issue_patient_otp(patient, channel=channel)
+        target_masked = (
+            _mask_email(patient["email"]) if channel == "email" else _mask_phone(patient["phone"])
+        )
         session["reset_user_id"] = patient["user_id"]
         session["reset_otp_id"] = otp_id
-        session["reset_masked_email"] = _mask_email(patient["email"])
-        session["reset_masked_phone"] = _mask_phone(patient["phone"])
+        session["reset_channel"] = channel
+        session["reset_target"] = target_masked
         session["reset_demo_otp"] = None if email_sent else otp
 
-        flash(
-            f"A 6-digit OTP has been sent to {session['reset_masked_email']} "
-            f"and {session['reset_masked_phone']}.",
-            "success",
-        )
+        flash(f"A 6-digit OTP has been sent to {target_masked}.", "success")
         return redirect(url_for("patient_reset_password"))
 
     return render_template("patient_forgot_password.html", step="request")
@@ -638,13 +665,12 @@ def patient_reset_password():
     reset_user_id = session.get("reset_user_id")
     reset_otp_id = session.get("reset_otp_id")
     if not reset_user_id or not reset_otp_id:
-        flash("Please enter your registered email and phone number to request an OTP.", "warning")
+        flash("Please enter your registered phone number or email to request an OTP.", "warning")
         return redirect(url_for("patient_forgot_password"))
 
     context = {
         "step": "verify",
-        "masked_email": session.get("reset_masked_email", ""),
-        "masked_phone": session.get("reset_masked_phone", ""),
+        "reset_target": session.get("reset_target", ""),
         "demo_otp": session.get("reset_demo_otp"),
     }
 
@@ -743,12 +769,12 @@ def patient_resend_otp():
         _clear_password_reset_session()
         return redirect(url_for("patient_forgot_password"))
 
-    otp_id, otp, email_sent = _issue_patient_otp(patient)
+    channel = session.get("reset_channel", "email")
+    otp_id, otp, email_sent = _issue_patient_otp(patient, channel=channel)
     session["reset_otp_id"] = otp_id
     session["reset_demo_otp"] = None if email_sent else otp
     flash(
-        f"A new 6-digit OTP has been sent to {session.get('reset_masked_email')} "
-        f"and {session.get('reset_masked_phone')}.",
+        f"A new 6-digit OTP has been sent to {session.get('reset_target')}.",
         "info",
     )
     return redirect(url_for("patient_reset_password"))
