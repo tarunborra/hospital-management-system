@@ -49,9 +49,6 @@
                 <button type="button" class="btn btn-sm btn-hms-outline btn-pill demo-fill-btn"
                         data-role="patient" data-username="patient_ananya" data-password="patient123">Patient</button>
             </div>
-            <div class="text-muted mt-2" style="font-size: 0.78rem;">
-                <code>patient_ananya</code> / <code>patient123</code>
-            </div>
         </div>
     </div>
     {% else %}
@@ -112,11 +109,6 @@
                 <button type="button" class="btn btn-sm btn-hms-outline btn-pill demo-fill-btn"
                         data-role="laboratory" data-username="lab_kumar" data-password="lab123">Lab Staff</button>
             </div>
-            <div class="text-muted mt-2 small" style="font-size: 0.78rem;">
-                <div>Patient: <code>patient_ananya</code> / <code>patient123</code></div>
-                <div>Doctor: <code>dr_sharma</code> / <code>doctor123</code></div>
-                <div>Lab Staff: <code>lab_kumar</code> / <code>lab123</code></div>
-            </div>
         </div>
     </div>
 
@@ -150,6 +142,10 @@
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
                 <button type="submit" class="btn btn-hms-outline btn-pill px-4 py-2 flex-grow-1">
                     <i class="bi bi-shield-check me-1"></i> Sign In as Administrator
+                </button>
+                <button type="button" class="btn btn-sm btn-hms-outline btn-pill demo-fill-btn"
+                        data-target="admin" data-role="admin" data-username="admin" data-password="admin123">
+                    <i class="bi bi-key me-1"></i> Admin Demo
                 </button>
             </div>
         </form>
