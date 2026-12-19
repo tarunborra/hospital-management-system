@@ -661,7 +661,7 @@ a:hover {
 .btn-hms-primary {
     background: linear-gradient(135deg, #0a2e57 0%, #0f447e 100%);
     border: 1px solid #0f447e;
-    color: #ffffff;
+    color: #ffffff !important;
     box-shadow: 0 4px 12px rgba(15, 68, 126, 0.18);
 }
 
